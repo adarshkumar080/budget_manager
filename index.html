@@ -1,0 +1,3091 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
+<meta name="description" content="Bachat Setu — add your salary, list every category you spend on, add EMIs, and see what you can save. 28 languages, 140+ currencies, AI advice.">
+<title>Bachat Setu — salary & savings planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>/* ================= Bachat Setu ================= */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#070a14;--panel:rgba(255,255,255,.045);--panel-2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.09);--stroke-2:rgba(255,255,255,.18);
+  --txt:#e9efff;--muted:#8f9dbd;
+  --brand:#5eead4;--brand2:#7c9cff;--brand3:#c084fc;
+  --ok:#4ade80;--warn:#ffc266;--danger:#ff6b81;
+  --r:16px;--r-lg:24px;--shadow:0 20px 60px rgba(0,0,0,.5);--max:1180px;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--txt);background:var(--bg);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans Arabic","Noto Sans SC","Noto Sans Thai",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em}
+p{margin:0}
+::selection{background:rgba(124,156,255,.35)}
+
+/* background */
+.bgfx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.4;animation:floaty 22s ease-in-out infinite}
+.blob.a{width:560px;height:560px;background:#1fd1a0;top:-200px;inset-inline-start:-140px}
+.blob.b{width:480px;height:480px;background:#5b6cff;top:100px;inset-inline-end:-160px;animation-delay:-7s}
+.blob.c{width:520px;height:520px;background:#a855f7;bottom:-240px;inset-inline-start:30%;animation-delay:-13s;opacity:.26}
+@keyframes floaty{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(40px,-40px,0) scale(1.08)}66%{transform:translate3d(-30px,30px,0) scale(.95)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3;
+  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:3px 3px}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeup .45s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* buttons */
+.pill{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--stroke);font-size:13px;font-weight:650;transition:.2s;white-space:nowrap}
+.pill:hover{background:var(--panel-2);border-color:var(--stroke-2)}
+.pill .caret{opacity:.55;font-size:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;
+  border-radius:14px;font-size:14.5px;font-weight:700;border:1px solid var(--stroke);background:var(--panel);transition:.2s}
+.btn:hover{background:var(--panel-2);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2) 60%,var(--brand3));color:#06101f;
+  border-color:transparent;box-shadow:0 10px 28px rgba(94,234,212,.22)}
+.btn.primary:hover{box-shadow:0 14px 36px rgba(124,156,255,.35)}
+.btn.wide{width:100%}
+.btn.small{height:38px;padding:0 14px;font-size:13px;border-radius:11px}
+.btn.ghost{background:transparent}
+.btn.dashed{border:1px dashed var(--stroke-2);background:transparent;color:#c3cfec}
+.btn.dashed:hover{background:var(--panel);color:#fff}
+.btn.danger{color:var(--danger);border-color:rgba(255,107,129,.35);background:rgba(255,107,129,.08)}
+.icon-btn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--panel);border:1px solid var(--stroke);transition:.2s}
+.icon-btn:hover{background:var(--panel-2)}
+.link-btn{width:100%;margin-top:10px;height:38px;border-radius:11px;border:1px dashed var(--stroke-2);
+  background:transparent;color:#a9b6d6;font-size:12.5px;font-weight:700;transition:.18s}
+.link-btn:hover{background:var(--panel);color:#fff}
+
+/* brand */
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.03em;font-size:18px}
+.brand .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;
+  background:linear-gradient(135deg,var(--brand),var(--brand2) 60%,var(--brand3));color:#06101f;font-weight:900;
+  box-shadow:0 8px 22px rgba(94,234,212,.26)}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(94,234,212,.16)}
+.brand-lg{font-size:26px}
+.brand-lg .mark{width:46px;height:46px;border-radius:15px;font-size:22px}
+
+/* ============ setup ============ */
+.setup-corner{position:fixed;top:12px;inset-inline-end:14px;z-index:40;display:flex;gap:7px}
+@media (max-width:520px){.setup-corner{inset-inline:0;justify-content:center;top:10px}}
+.setup{min-height:100vh;display:grid;place-items:center;padding:28px 18px}
+.setup-wrap{width:100%;max-width:520px}
+.setup-head{text-align:center;margin-bottom:22px}
+.setup-head .brand{justify-content:center;margin-bottom:12px}
+.setup-head p{color:var(--muted);font-size:14px}
+.setup-card{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  border:1px solid var(--stroke-2);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.step{display:none}
+.step.on{display:block;animation:fadeup .35s ease both}
+.step h2{font-size:22px;margin-bottom:6px}
+.step .hint{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.dots i{width:22px;height:4px;border-radius:99px;background:rgba(255,255,255,.16)}
+.dots i.on{background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:700;color:#a9b6d6;margin-bottom:6px;letter-spacing:.03em}
+.field input,.field select{width:100%;height:46px;border-radius:12px;border:1px solid var(--stroke);
+  background:rgba(0,0,0,.3);padding:0 13px;outline:none;font-size:15px;transition:.18s}
+.field input:focus,.field select:focus{border-color:rgba(124,156,255,.7);box-shadow:0 0 0 4px rgba(124,156,255,.13)}
+.field input::placeholder{color:#5d6b8a}
+.row2{display:grid;grid-template-columns:1fr 130px;gap:10px}
+.money-box{display:flex;align-items:center;gap:9px;height:54px;padding:0 14px;border-radius:14px;
+  background:rgba(3,6,14,.55);border:1px solid var(--stroke-2)}
+.money-box .sym{color:var(--muted);font-weight:700;font-size:16px}
+.money-box input{background:none;border:0;outline:none;width:100%;font-size:20px;font-weight:750;letter-spacing:-.01em}
+
+/* ============ app shell ============ */
+.apptop{position:sticky;top:0;z-index:60;backdrop-filter:blur(18px);
+  background:linear-gradient(180deg,rgba(7,10,20,.94),rgba(7,10,20,.66));border-bottom:1px solid var(--stroke)}
+.apptop-in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:66px}
+.appwrap{max-width:var(--max);margin:0 auto;padding:20px 20px 110px}
+.nav-right{display:flex;align-items:center;gap:7px}
+.user-chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--stroke);font-size:12.5px;font-weight:650;max-width:190px}
+.user-chip .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));color:#06101f;flex:0 0 auto}
+.user-chip .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.panel{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--r-lg);padding:20px;margin-bottom:14px}
+.panel h3{font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.panel .hint{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.label{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a9b6d6}
+
+/* salary hero */
+.salary-panel{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;
+  background:linear-gradient(150deg,rgba(94,234,212,.13),rgba(124,156,255,.1) 55%,rgba(192,132,252,.1));
+  border-color:rgba(124,156,255,.28)}
+.salary-edit{display:flex;gap:9px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.salary-edit .money-box{min-width:210px;height:48px}
+.salary-edit .money-box input{font-size:18px}
+.salary-big{font-size:clamp(24px,3.2vw,32px);font-weight:850;letter-spacing:-.04em;margin-top:5px}
+.greet{font-size:13px;color:#c6d2ee}
+
+/* summary cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.card{padding:16px 15px;border-radius:var(--r);background:var(--panel);border:1px solid var(--stroke);position:relative;overflow:hidden}
+.card .k{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.card .v{font-size:clamp(17px,2vw,22px);font-weight:820;letter-spacing:-.03em;margin-top:5px;font-variant-numeric:tabular-nums}
+.card .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+.card.pos .v{color:var(--ok)}
+.card.neg .v{color:var(--danger)}
+.card::after{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,156,255,.2),transparent 70%)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.grid2 .panel{margin-bottom:14px}
+
+/* ============ category list ============ */
+.cat-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:8px}
+.cat-row .ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,.06);flex:0 0 auto}
+.cat-row .mid{flex:1;min-width:0}
+.cat-row .t1{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-row .t2{display:block;font-size:11.5px;color:var(--muted)}
+.cat-row .amt{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat-row .del{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:14px;opacity:.6;transition:.15s}
+.cat-row .del:hover{background:rgba(255,107,129,.16);color:var(--danger);opacity:1}
+.empty{color:var(--muted);font-size:13px;padding:16px 0;text-align:center}
+.add-actions{display:grid;gap:8px;margin-top:12px}
+
+/* ============ horizontal bars ============ */
+.barh{display:grid;gap:13px;margin-top:6px}
+.barh-row{position:relative}
+.barh-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:6px}
+.barh-name{font-weight:700;display:flex;align-items:center;gap:7px;min-width:0}
+.barh-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barh-val{font-variant-numeric:tabular-nums;color:#dbe5ff;font-weight:750;white-space:nowrap}
+.barh-val em{font-style:normal;color:var(--muted);font-weight:600;font-size:11.5px;margin-inline-start:6px}
+.barh-track{position:relative;height:12px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.barh-fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;width:0;
+  background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .9s cubic-bezier(.2,.9,.2,1)}
+.barh-fill.warn{background:linear-gradient(90deg,var(--warn),#ff9f5a)}
+.barh-fill.bad{background:linear-gradient(90deg,#ff8fa0,var(--danger))}
+.barh-mark{position:absolute;inset-block:-3px;width:2px;background:rgba(255,255,255,.45);border-radius:2px}
+.barh-mark::after{content:"";position:absolute;inset-block:-2px;inset-inline-start:-1px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.6)}
+
+/* ============ vertical compare bars ============ */
+.vbars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:end;height:190px;margin-top:8px}
+.vbar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;height:100%}
+.vbar .col{width:100%;max-width:64px;border-radius:12px 12px 6px 6px;height:0;
+  transition:height .9s cubic-bezier(.2,.9,.2,1);position:relative;min-height:6px}
+.vbar.income .col{background:linear-gradient(180deg,#7c9cff,#5eead4)}
+.vbar.expense .col{background:linear-gradient(180deg,#ff8fa0,#ff6b81)}
+.vbar.saving .col{background:linear-gradient(180deg,#86efac,#22c55e)}
+.vbar .num{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vbar .lab{font-size:11.5px;color:var(--muted);font-weight:650;text-align:center}
+
+/* ============ loans ============ */
+.loan-row{padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);margin-bottom:9px}
+.loan-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.loan-name{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.loan-val{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.loan-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.8px;color:var(--muted)}
+.loan-meta b{color:#dbe5ff;font-weight:700}
+
+/* ============ AI card ============ */
+.ai-panel{background:linear-gradient(160deg,rgba(124,156,255,.16),rgba(192,132,252,.1) 60%,rgba(94,234,212,.08));
+  border-color:rgba(124,156,255,.3)}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-out{margin-top:14px;padding:15px 16px;border-radius:14px;background:rgba(3,6,14,.42);border:1px solid var(--stroke);
+  font-size:13.6px;line-height:1.65;white-space:pre-wrap;color:#dfe7fb}
+.ai-out.think{color:var(--muted);font-style:italic}
+.ai-tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font-size:11px;
+  font-weight:800;background:rgba(94,234,212,.16);color:#a7f7e8;border:1px solid rgba(94,234,212,.32)}
+.ai-tag.local{background:rgba(255,194,102,.16);color:#ffdfa8;border-color:rgba(255,194,102,.32)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--brand);
+  animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+.badge.ok{background:rgba(74,222,128,.16);color:#a7f3c4;border:1px solid rgba(74,222,128,.35)}
+.badge.warn{background:rgba(255,194,102,.16);color:#ffdfa8;border:1px solid rgba(255,194,102,.35)}
+.badge.bad{background:rgba(255,107,129,.16);color:#ffb3bf;border:1px solid rgba(255,107,129,.35)}
+
+/* ============ sheets ============ */
+.scrim{position:fixed;inset:0;background:rgba(4,6,14,.68);backdrop-filter:blur(6px);z-index:80;opacity:0;pointer-events:none;transition:.25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:90;inset-block-start:50%;inset-inline-end:50%;transform:translate(50%,-48%) scale(.97);
+  width:min(600px,calc(100vw - 28px));max-height:min(80vh,760px);display:flex;flex-direction:column;
+  background:#0d1324;border:1px solid var(--stroke-2);border-radius:var(--r-lg);box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.9,.2,1)}
+.sheet.on{opacity:1;pointer-events:auto;transform:translate(50%,-50%) scale(1)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--stroke)}
+.sheet-head h3{font-size:16px}
+.sheet-body{padding:16px 20px 22px;overflow:auto}
+.sheet-close{width:32px;height:32px;border-radius:10px;background:var(--panel);display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.stage{display:none}
+.stage.on{display:block;animation:fadeup .28s ease both}
+.pick-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13.5px;font-weight:700}
+.pick-back{width:30px;height:30px;border-radius:9px;background:var(--panel);border:1px solid var(--stroke);display:grid;place-items:center}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.pick-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;border:1px solid var(--stroke);
+  background:var(--panel);text-align:start;transition:.16s;font-size:13px;font-weight:650}
+.pick-item:hover{background:var(--panel-2);border-color:var(--stroke-2);transform:translateY(-1px)}
+.pick-item .ico{font-size:18px;line-height:1}
+.pick-item.on{border-color:rgba(94,234,212,.6);background:rgba(94,234,212,.12)}
+.amount-stage .chosen{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;
+  background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.3);margin-bottom:16px;font-weight:700;font-size:14px}
+.sheet-actions{display:grid;gap:9px;margin-top:16px}
+.cur-search{width:100%;height:44px;border-radius:12px;border:1px solid var(--stroke);background:rgba(0,0,0,.3);
+  padding:0 14px;margin-bottom:12px;outline:none;font-size:14px}
+.cur-search:focus{border-color:rgba(124,156,255,.7)}
+.lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+.lang-card{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:13px;border:1px solid var(--stroke);
+  background:var(--panel);text-align:start;transition:.16s}
+.lang-card:hover{background:var(--panel-2);transform:translateY(-1px)}
+.lang-card.on{border-color:rgba(94,234,212,.6);background:rgba(94,234,212,.12)}
+.lang-card .flag{font-size:19px;line-height:1}
+.lang-card .nm{font-weight:700;font-size:13.5px;display:block}
+.lang-card .sub{font-size:11px;color:var(--muted)}
+.cur-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.cur-item{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:12px;border:1px solid transparent;
+  background:var(--panel);transition:.16s;text-align:start;width:100%}
+.cur-item:hover{background:var(--panel-2)}
+.cur-item.on{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.12)}
+.cur-item .code{font-weight:800;font-size:12.5px}
+.cur-item .nm{font-size:10.8px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* toast */
+.toast{position:fixed;inset-block-end:24px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;z-index:200;
+  background:linear-gradient(135deg,rgba(94,234,212,.96),rgba(124,156,255,.96));color:#06101f;font-weight:800;font-size:13.5px;
+  padding:12px 20px;border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(16px);transition:.28s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+
+/* bottom nav */
+.bottomnav{display:none;position:fixed;bottom:0;inset-inline:0;z-index:70;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(9,13,26,.94);backdrop-filter:blur(18px);border-top:1px solid var(--stroke)}
+.bn-in{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.bn .g{font-size:17px;line-height:1}
+.bn .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bn.on{color:var(--brand);background:rgba(94,234,212,.1)}
+
+/* responsive */
+@media (max-width:1000px){
+  .grid2{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:720px){
+  .appwrap{padding:16px 14px 110px}
+  .bottomnav{display:block}
+  .salary-panel{flex-direction:column;align-items:stretch}
+  .salary-panel > div:last-child{text-align:start!important}
+  .cards{gap:10px}
+  .panel{padding:16px;border-radius:20px}
+  .sheet{inset-block-start:auto;inset-block-end:0;inset-inline:0;transform:translateY(14px);width:100%;
+    max-height:88vh;border-radius:24px 24px 0 0}
+  .sheet.on{transform:translateY(0)}
+  .row2{grid-template-columns:1fr}
+  .user-chip{max-width:120px}
+  .field input,.field select,.money-box input,.cur-search{font-size:16px}
+  .vbars{height:160px;gap:10px}
+  .pick-grid{grid-template-columns:1fr 1fr}
+  .lang-grid{grid-template-columns:1fr 1fr}
+  .cur-list{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .bn .lab{display:none}
+  .bn{padding:11px 0}
+  .bn .g{font-size:21px}
+}
+@media (max-width:400px){
+  .brand span.name{display:none}
+  .cards{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+<style>/* =========================================================
+   Bachat Setu — depth & motion layer (3D / "live" look)
+   Pure decoration: no markup or logic depends on it.
+   ========================================================= */
+
+/* ---------- global depth feel ---------- */
+body {
+  background:
+    radial-gradient(1200px 700px at 15% -10%, rgba(31, 209, 160, .10), transparent 60%),
+    radial-gradient(1000px 600px at 95% 0%, rgba(91, 108, 255, .14), transparent 60%),
+    var(--bg);
+}
+.bgfx { transform: translate3d(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 14px), 0); transition: transform .25s ease-out; }
+.blob.a { animation: floaty 22s ease-in-out infinite, hue 14s ease-in-out infinite alternate; }
+.blob.b { animation-delay: -7s, 0s; }
+@keyframes hue { to { filter: blur(80px) hue-rotate(28deg); } }
+
+/* perspective floor */
+.gridfloor {
+  position: fixed; inset-inline: 0; bottom: -2vh; height: 58vh; z-index: -2; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(124, 156, 255, .30) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 156, 255, .30) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(66deg) scaleX(2.4);
+  transform-origin: bottom center;
+  opacity: .5;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 100%);
+  animation: floorslide 24s linear infinite;
+}
+@keyframes floorslide { to { background-position: 0 64px, 64px 0; } }
+
+/* ---------- panels & cards: layered 3D ---------- */
+.panel,
+.card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s ease, border-color .3s ease;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .07) inset,
+    0 18px 34px -20px rgba(0, 0, 0, .95),
+    0 50px 90px -60px rgba(0, 0, 0, .9);
+}
+.panel {
+  background: linear-gradient(165deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025) 55%, rgba(255, 255, 255, .05));
+  border-color: rgba(255, 255, 255, .11);
+  backdrop-filter: blur(10px);
+}
+.card { backdrop-filter: blur(8px); }
+
+/* mouse spotlight + top sheen */
+.panel::before,
+.card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(320px circle at var(--px, 50%) var(--py, 0%), rgba(124, 156, 255, .20), transparent 62%);
+  opacity: 0; transition: opacity .35s ease;
+}
+.panel:hover::before, .card:hover::before { opacity: 1; }
+.panel::after {
+  content: ""; position: absolute; inset-inline: 14%; top: 0; height: 1px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+  opacity: .7;
+}
+.panel > *, .card > * { position: relative; z-index: 1; }
+
+/* live gradient border (salary + AI + setup card) */
+@property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.live-border { position: relative; }
+.live-border::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--ang),
+    rgba(94, 234, 212, .95), rgba(124, 156, 255, .12) 25%, rgba(192, 132, 252, .9) 50%,
+    rgba(94, 234, 212, .12) 72%, rgba(94, 234, 212, .95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spinang 9s linear infinite;
+  opacity: .85;
+}
+@keyframes spinang { to { --ang: 360deg; } }
+
+/* hero numbers get lifted */
+.salary-big {
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .45), 0 14px 34px rgba(124, 156, 255, .45);
+  transform: translateZ(30px);
+}
+.card .v { text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+.salary-panel { animation: glowpulse 7s ease-in-out infinite; }
+@keyframes glowpulse {
+  0%, 100% { box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 18px 34px -20px rgba(0, 0, 0, .95), 0 0 0 rgba(94, 234, 212, 0); }
+  50% { box-shadow: 0 1px 0 rgba(255, 255, 255, .10) inset, 0 22px 40px -20px rgba(0, 0, 0, .95), 0 0 46px -12px rgba(94, 234, 212, .38); }
+}
+
+/* ---------- brand + header ---------- */
+.brand .mark {
+  transform-style: preserve-3d;
+  animation: markfloat 7s ease-in-out infinite;
+  box-shadow: 0 8px 22px rgba(94, 234, 212, .35), 0 2px 0 rgba(255, 255, 255, .5) inset;
+}
+@keyframes markfloat {
+  0%, 100% { transform: perspective(300px) rotateY(0deg) rotateX(0deg); }
+  35% { transform: perspective(300px) rotateY(-16deg) rotateX(8deg); }
+  70% { transform: perspective(300px) rotateY(14deg) rotateX(-6deg); }
+}
+.apptop, .setup-corner { backdrop-filter: blur(20px) saturate(1.2); }
+.apptop { box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .9); }
+
+.live-badge {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px;
+  background: rgba(94, 234, 212, .09); border: 1px solid rgba(94, 234, 212, .28);
+  font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: #9df5e2;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.live-badge .dotp { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); position: relative; }
+.live-badge .dotp::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--brand);
+  animation: ping 1.8s ease-out infinite;
+}
+@keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+
+/* ---------- buttons & interactive tiles ---------- */
+.btn, .pill, .pick-item, .lang-card, .cur-item, .cat-row, .user-chip, .bn {
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, background .25s ease, border-color .25s ease;
+  transform-style: preserve-3d;
+}
+.btn.primary {
+  position: relative; overflow: hidden;
+  box-shadow: 0 12px 26px -12px rgba(94, 234, 212, .85), 0 2px 0 rgba(255, 255, 255, .35) inset, 0 -3px 0 rgba(0, 0, 0, .18) inset;
+}
+.btn.primary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .55) 50%, transparent 68%);
+  transform: translateX(-130%);
+  animation: sheen 5s ease-in-out infinite;
+}
+@keyframes sheen { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+.btn.primary:hover { transform: translateY(-3px) translateZ(6px); box-shadow: 0 20px 40px -16px rgba(124, 156, 255, .95), 0 2px 0 rgba(255, 255, 255, .4) inset; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active, .pill:active, .bn:active { transform: translateY(1px) scale(.985); }
+.pill:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(0, 0, 0, .9); }
+.pick-item:hover, .lang-card:hover, .cur-item:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .95), 0 1px 0 rgba(255, 255, 255, .1) inset;
+}
+.pick-item.on, .lang-card.on, .cur-item.on {
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, .5) inset, 0 14px 30px -18px rgba(94, 234, 212, .8);
+}
+.cat-row:hover { transform: translateX(2px); background: rgba(255, 255, 255, .07); }
+.icon-btn:hover, .sheet-close:hover, .pick-back:hover { transform: translateY(-2px) rotate(-4deg); }
+
+/* inputs lift on focus */
+.money-box, .field input, .field select, .cur-search {
+  transition: box-shadow .25s ease, border-color .2s ease, transform .2s ease, background .2s ease;
+}
+.money-box:focus-within {
+  border-color: rgba(124, 156, 255, .75);
+  box-shadow: 0 0 0 4px rgba(124, 156, 255, .16), 0 18px 36px -22px rgba(124, 156, 255, .9);
+  transform: translateY(-1px);
+}
+.field input:focus, .field select:focus {
+  box-shadow: 0 0 0 4px rgba(124, 156, 255, .16), 0 14px 30px -22px rgba(124, 156, 255, .9);
+}
+
+/* ---------- charts: real 3D bars ---------- */
+.barh-track {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 8px 18px -12px rgba(0, 0, 0, .9);
+  transform: translateZ(14px);
+}
+.barh-fill {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 22px -10px rgba(94, 234, 212, .85), 0 -2px 6px -3px rgba(0, 0, 0, .5) inset;
+  position: relative;
+}
+.barh-fill::after {
+  content: ""; position: absolute; inset: 1px 6px auto 6px; height: 3px; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .1));
+  opacity: .7;
+}
+.barh-mark { box-shadow: 0 0 10px rgba(255, 255, 255, .55); }
+
+.vbars { perspective: 900px; perspective-origin: 50% 100%; padding-bottom: 8px; }
+.vbar .col {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 20px 40px -18px rgba(0, 0, 0, .9);
+  transform-style: preserve-3d;
+  position: relative;
+}
+.vbar .col::before,
+.vbar .col::after {
+  content: ""; position: absolute; background-image: inherit; background-size: 100% 100%;
+  pointer-events: none;
+}
+.vbar .col::before { /* top face */
+  inset-inline-start: 0; bottom: 100%; width: 100%; height: 11px;
+  transform: skewX(-45deg); transform-origin: left bottom;
+  filter: brightness(1.35) saturate(1.05);
+  border-radius: 3px 3px 0 0;
+}
+.vbar .col::after { /* side face */
+  top: 0; inset-inline-start: 100%; width: 11px; height: 100%;
+  transform: skewY(-45deg); transform-origin: left top;
+  filter: brightness(.62);
+  border-radius: 0 3px 3px 0;
+}
+.vbar .num { text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+[dir="rtl"] .vbar .col::after { inset-inline-start: auto; inset-inline-end: 100%; transform: skewY(45deg); transform-origin: right top; }
+[dir="rtl"] .vbar .col::before { transform: skewX(45deg); transform-origin: right bottom; }
+
+/* ---------- setup screen ---------- */
+.setup-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03) 60%, rgba(124, 156, 255, .08));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .1) inset, 0 30px 60px -30px rgba(0, 0, 0, .95), 0 80px 120px -80px rgba(0, 0, 0, .9);
+  animation: setupglow 8s ease-in-out infinite;
+}
+@keyframes setupglow {
+  0%, 100% { box-shadow: 0 1px 0 rgba(255, 255, 255, .1) inset, 0 30px 60px -30px rgba(0, 0, 0, .95), 0 0 0 rgba(124, 156, 255, 0); }
+  50% { box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 34px 70px -30px rgba(0, 0, 0, .95), 0 0 70px -20px rgba(124, 156, 255, .55); }
+}
+.setup-head .brand-lg .mark { width: 52px; height: 52px; border-radius: 17px; font-size: 24px; }
+
+/* ---------- sheets: float in ---------- */
+.sheet {
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .95), 0 1px 0 rgba(255, 255, 255, .12) inset;
+  background: linear-gradient(170deg, #101728, #0b1120);
+}
+.sheet.on { animation: sheetin .38s cubic-bezier(.2, .9, .2, 1); }
+@keyframes sheetin { from { transform: translate(50%, -46%) scale(.94); opacity: 0; } }
+[dir="rtl"] .sheet.on { animation-name: sheetin; }
+
+/* toast pops */
+.toast { box-shadow: 0 20px 50px -18px rgba(94, 234, 212, .8); }
+.toast.on { animation: toastpop .4s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes toastpop { from { transform: translateY(20px) scale(.9); opacity: 0; } }
+
+/* bottom nav glass */
+.bottomnav { box-shadow: 0 -18px 40px -28px rgba(0, 0, 0, .95); }
+
+/* reduce motion: keep layout, drop movement */
+@media (prefers-reduced-motion: reduce) {
+  .gridfloor, .blob, .brand .mark, .salary-panel, .setup-card, .btn.primary::after, .live-border::after { animation: none !important; }
+  .panel, .card, .btn, .pill, .pick-item, .lang-card, .cur-item, .cat-row { transition: none !important; }
+}
+@media (max-width: 900px) {
+  .live-badge { display: none; }
+}
+@media (max-width: 720px) {
+  .gridfloor { height: 40vh; opacity: .38; }
+  .apptop-in { gap: 8px; }
+  .nav-right { gap: 5px; min-width: 0; }
+  .user-chip { padding: 0 10px; }
+  .nav-right .pill { padding: 0 10px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="bgfx"><span class="blob a"></span><span class="blob b"></span><span class="blob c"></span></div>
+<div class="grain"></div>
+<div class="gridfloor" aria-hidden="true"></div>
+
+<!-- ==================== SETUP ==================== -->
+<div id="setup" class="screen active">
+  <div class="setup-corner">
+    <button class="pill" id="obCur"><span id="obCurLabel">₹ INR</span><span class="caret">▾</span></button>
+    <button class="pill" id="obLang"><span aria-hidden="true">🌐</span><span id="obLangLabel">English</span><span class="caret">▾</span></button>
+  </div>
+  <div class="setup">
+    <div class="setup-wrap">
+      <div class="setup-head">
+        <div class="brand brand-lg"><span class="mark">₹</span><span class="name">Bachat Setu</span></div>
+        <p data-i18n="tag">Plan your salary, build your savings</p>
+      </div>
+
+      <div class="setup-card live-border">
+        <!-- step 1: name + age -->
+        <div class="step on" data-step="1">
+          <h2 data-i18n="ob.title">Let's set you up</h2>
+          <p class="hint" data-i18n="ob.sub">Two quick things, then your numbers.</p>
+          <div class="row2">
+            <div class="field">
+              <label for="nameInput" data-i18n="ob.name">Your name</label>
+              <input id="nameInput" type="text" autocomplete="name" placeholder="" data-i18n-ph="ob.namePh">
+            </div>
+            <div class="field">
+              <label for="ageInput" data-i18n="ob.age">Your age</label>
+              <input id="ageInput" type="text" inputmode="numeric" maxlength="3" placeholder="24">
+            </div>
+          </div>
+          <button class="btn primary wide" id="step1Next" data-i18n="ob.next">Continue</button>
+          <div class="dots"><i class="on"></i><i></i></div>
+        </div>
+
+        <!-- step 2: salary -->
+        <div class="step" data-step="2">
+          <h2 data-i18n="ob.income">Your monthly salary</h2>
+          <p class="hint" data-i18n="ob.incomeSub">Take-home salary, after tax.</p>
+          <div class="money-box" style="margin-bottom:14px">
+            <span class="sym">₹</span>
+            <input id="incomeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="50000">
+          </div>
+          <button class="btn primary wide" id="startBtn" data-i18n="ob.start">Start budgeting</button>
+          <button class="btn ghost wide" id="step2Back" style="margin-top:8px" data-i18n="ob.back">Back</button>
+          <div class="dots"><i class="on"></i><i class="on"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="app" class="screen">
+  <header class="apptop">
+    <div class="wrap apptop-in">
+      <div class="brand"><span class="mark">₹</span><span class="name">Bachat Setu</span><span class="dot"></span></div>
+      <div class="live-badge" aria-hidden="true"><span class="dotp"></span><span class="clock" id="liveClock">--:--:--</span></div>
+      <div class="nav-right">
+        <button class="user-chip" id="userChip"><span class="av" id="userAv">•</span><span class="txt" id="userTxt"></span></button>
+        <button class="pill" id="curBtn"><span id="curLabel">₹ INR</span><span class="caret">▾</span></button>
+        <button class="pill" id="langBtn"><span aria-hidden="true">🌐</span><span id="langLabel">English</span><span class="caret">▾</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="appwrap">
+    <!-- salary -->
+    <section class="panel salary-panel live-border" id="sec-salary">
+      <div>
+        <div class="label" data-i18n="d.salary">Monthly salary</div>
+        <div class="salary-edit">
+          <div class="money-box"><span class="sym">₹</span><input id="salaryInput" type="text" inputmode="decimal" autocomplete="off" aria-label="salary"></div>
+          <button class="btn primary" id="salarySave" aria-label="save" style="width:52px;padding:0">✓</button>
+        </div>
+      </div>
+      <div style="text-align:end">
+        <div class="label" data-i18n="d.income">Income</div>
+        <div class="salary-big" id="salaryBig">—</div>
+        <div class="greet" id="greet"></div>
+        <div id="verdictBadge" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <!-- summary cards -->
+    <div class="cards">
+      <div class="card neg"><div class="k" data-i18n="d.expenses">Total spending</div><div class="v" id="cSpend">—</div><div class="m" id="cSpendMeta">—</div></div>
+      <div class="card pos"><div class="k" data-i18n="d.savings">You can save</div><div class="v" id="cSave">—</div><div class="m" id="cSaveMeta">—</div></div>
+      <div class="card"><div class="k" data-i18n="d.rate">Saving rate</div><div class="v" id="cRate">—</div><div class="m" id="cRateMeta">—</div></div>
+      <div class="card"><div class="k" data-i18n="d.totalEmi">Total EMI</div><div class="v" id="cEmi">—</div><div class="m" id="cEmiMeta">—</div></div>
+    </div>
+
+    <div class="grid2">
+      <!-- category builder -->
+      <section class="panel" id="sec-cats">
+        <h3><span aria-hidden="true">🧩</span><span data-i18n="d.plan">Your plan</span></h3>
+        <p class="hint" data-i18n="d.catHint">Add as many categories as you want, one by one.</p>
+        <div id="catList"></div>
+        <div class="add-actions">
+          <button class="btn primary wide" id="addCatBtn"><span aria-hidden="true">＋</span><span data-i18n="d.addCat">Add category</span></button>
+          <button class="btn dashed wide" id="addLoanBtn"><span aria-hidden="true">🏦</span><span data-i18n="d.addLoan">Add loan / EMI</span></button>
+        </div>
+      </section>
+
+      <!-- bar chart -->
+      <section class="panel" id="sec-bars">
+        <h3><span aria-hidden="true">📊</span><span data-i18n="d.bar">Where your money goes</span></h3>
+        <p class="hint" data-i18n="d.barHint">Share of your salary, category by category</p>
+        <div class="barh" id="barh"></div>
+      </section>
+    </div>
+
+    <!-- compare -->
+    <section class="panel" id="sec-compare">
+      <h3><span aria-hidden="true">⚖️</span><span data-i18n="d.compare">Salary vs spending</span></h3>
+      <div class="vbars" id="vbars"></div>
+    </section>
+
+    <!-- loans -->
+    <section class="panel" id="sec-loans">
+      <h3><span aria-hidden="true">🏦</span><span data-i18n="d.loans">Loans &amp; EMI</span></h3>
+      <p class="hint" data-i18n="d.loanHint">EMI, tenure and total payable.</p>
+      <div id="loanList"></div>
+    </section>
+
+    <!-- AI -->
+    <section class="panel ai-panel live-border" id="sec-ai">
+      <div class="ai-head">
+        <div>
+          <h3><span aria-hidden="true">🤖</span><span data-i18n="d.ai">AI money coach</span></h3>
+          <p class="hint" style="margin-bottom:0" data-i18n="d.aiHint">A free AI checks your plan and suggests how to save more.</p>
+        </div>
+        <button class="btn primary" id="aiBtn" data-i18n="d.aiAsk">Get my advice</button>
+      </div>
+      <div id="aiOut" style="margin-top:12px"></div>
+    </section>
+
+    <!-- settings -->
+    <section class="panel" id="sec-settings">
+      <h3><span aria-hidden="true">⚙️</span><span data-i18n="d.language">Language</span> / <span data-i18n="d.currency">Currency</span></h3>
+      <div class="nav-right" style="flex-wrap:wrap">
+        <button class="btn small" id="exportBtn">⭳ JSON</button>
+        <button class="btn small" id="importBtn">⭱ JSON</button>
+        <button class="btn small danger" id="restartBtn" data-i18n="d.restart">Start over</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottomnav">
+    <div class="bn-in">
+      <button class="bn on" data-scroll="sec-salary"><span class="g">🏠</span><span class="lab" data-i18n="d.salary">Salary</span></button>
+      <button class="bn" data-scroll="sec-cats"><span class="g">🧩</span><span class="lab" data-i18n="d.plan">Plan</span></button>
+      <button class="bn" data-scroll="sec-bars"><span class="g">📊</span><span class="lab" data-i18n="d.bar">Chart</span></button>
+      <button class="bn" data-scroll="sec-ai"><span class="g">🤖</span><span class="lab" data-i18n="d.ai">Coaching</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- ==================== SHEETS ==================== -->
+<div class="scrim" id="scrim"></div>
+
+<!-- category picker → amount loop -->
+<div class="sheet" id="sheetCat" role="dialog">
+  <div class="sheet-head"><h3 id="sheetCatTitle" data-i18n="d.pick">Pick a category</h3><button class="sheet-close" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div class="stage on" id="catStagePick">
+      <div class="pick-grid" id="catPickGrid"></div>
+      <button class="link-btn" id="catFinish" style="margin-top:16px" data-i18n="d.finish">Done — show my plan</button>
+    </div>
+    <div class="stage" id="catStageAmount">
+      <div class="pick-head"><button class="pick-back" id="catBack" aria-label="back">←</button><span data-i18n="d.amount">Amount</span></div>
+      <div class="amount-stage">
+        <div class="chosen" id="catChosenChip"></div>
+        <div class="field" id="customNameField" style="display:none">
+          <label for="customNameInput" data-i18n="d.customName">Category name</label>
+          <input id="customNameInput" type="text" maxlength="30" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="amtInput" data-i18n="d.amount">Amount</label>
+          <div class="money-box"><span class="sym" id="amtSym">₹</span><input id="amtInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn primary wide" id="catAdd"><span aria-hidden="true">＋</span><span data-i18n="d.add">Add</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- loan picker → EMI form -->
+<div class="sheet" id="sheetLoan" role="dialog">
+  <div class="sheet-head"><h3 id="sheetLoanTitle" data-i18n="d.loanPick">Pick a loan type</h3><button class="sheet-close" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div class="stage on" id="loanStagePick">
+      <div class="pick-grid" id="loanPickGrid"></div>
+    </div>
+    <div class="stage" id="loanStageForm">
+      <div class="pick-head"><button class="pick-back" id="loanBack" aria-label="back">←</button><span data-i18n="d.addLoan">Add loan / EMI</span></div>
+      <div class="chosen" id="loanChosenChip"></div>
+      <div class="field">
+        <label for="emiInput" data-i18n="d.emi">Monthly EMI</label>
+        <div class="money-box"><span class="sym" id="loanSym">₹</span><input id="emiInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="monthsInput" data-i18n="d.months">Total months</label>
+          <input id="monthsInput" type="text" inputmode="numeric" placeholder="60">
+        </div>
+        <div class="field">
+          <label for="paidInput" data-i18n="d.paid">Months already paid</label>
+          <input id="paidInput" type="text" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="rateInput" data-i18n="d.intRate">Interest % per year (optional)</label>
+        <input id="rateInput" type="text" inputmode="decimal" placeholder="9.5">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn primary wide" id="loanAdd"><span aria-hidden="true">＋</span><span data-i18n="d.add">Add</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- language -->
+<div class="sheet" id="sheetLang" role="dialog">
+  <div class="sheet-head"><h3 data-i18n="d.language">Language</h3><button class="sheet-close" data-close>✕</button></div>
+  <div class="sheet-body"><div class="lang-grid" id="langList"></div></div>
+</div>
+
+<!-- currency -->
+<div class="sheet" id="sheetCur" role="dialog">
+  <div class="sheet-head"><h3 data-i18n="d.currency">Currency</h3><button class="sheet-close" data-close>✕</button></div>
+  <div class="sheet-body">
+    <input class="cur-search" id="curSearch" type="search" autocomplete="off" placeholder="" data-i18n-ph="d.search">
+    <div class="cur-list" id="curList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>/* Bachat Setu — world currencies. Rates are indicative, 1 USD = r. */
+window.BS_CURRENCIES = {
+  USD: { n: "US Dollar", r: 1, f: "🇺🇸" },
+  EUR: { n: "Euro", r: 0.92, f: "🇪🇺" },
+  GBP: { n: "British Pound", r: 0.79, f: "🇬🇧" },
+  INR: { n: "Indian Rupee", r: 88, f: "🇮🇳" },
+  AED: { n: "UAE Dirham", r: 3.67, f: "🇦🇪" },
+  SAR: { n: "Saudi Riyal", r: 3.75, f: "🇸🇦" },
+  QAR: { n: "Qatari Riyal", r: 3.64, f: "🇶🇦" },
+  KWD: { n: "Kuwaiti Dinar", r: 0.307, f: "🇰🇼" },
+  BHD: { n: "Bahraini Dinar", r: 0.376, f: "🇧🇭" },
+  OMR: { n: "Omani Rial", r: 0.385, f: "🇴🇲" },
+  JOD: { n: "Jordanian Dinar", r: 0.709, f: "🇯🇴" },
+  ILS: { n: "Israeli Shekel", r: 3.7, f: "🇮🇱" },
+  TRY: { n: "Turkish Lira", r: 33.5, f: "🇹🇷" },
+  IRR: { n: "Iranian Rial", r: 42000, f: "🇮🇷" },
+  IQD: { n: "Iraqi Dinar", r: 1310, f: "🇮🇶" },
+  LBP: { n: "Lebanese Pound", r: 89500, f: "🇱🇧" },
+  SYP: { n: "Syrian Pound", r: 13000, f: "🇸🇾" },
+  YER: { n: "Yemeni Rial", r: 250, f: "🇾🇪" },
+  EGP: { n: "Egyptian Pound", r: 48.5, f: "🇪🇬" },
+  MAD: { n: "Moroccan Dirham", r: 9.9, f: "🇲🇦" },
+  TND: { n: "Tunisian Dinar", r: 3.13, f: "🇹🇳" },
+  DZD: { n: "Algerian Dinar", r: 134, f: "🇩🇿" },
+  LYD: { n: "Libyan Dinar", r: 4.85, f: "🇱🇾" },
+  SDG: { n: "Sudanese Pound", r: 600, f: "🇸🇩" },
+  ETB: { n: "Ethiopian Birr", r: 120, f: "🇪🇹" },
+  KES: { n: "Kenyan Shilling", r: 129, f: "🇰🇪" },
+  TZS: { n: "Tanzanian Shilling", r: 2650, f: "🇹🇿" },
+  UGX: { n: "Ugandan Shilling", r: 3700, f: "🇺🇬" },
+  RWF: { n: "Rwandan Franc", r: 1330, f: "🇷🇼" },
+  NGN: { n: "Nigerian Naira", r: 1540, f: "🇳🇬" },
+  GHS: { n: "Ghanaian Cedi", r: 15.5, f: "🇬🇭" },
+  ZAR: { n: "South African Rand", r: 18.4, f: "🇿🇦" },
+  ZMW: { n: "Zambian Kwacha", r: 26.5, f: "🇿🇲" },
+  BWP: { n: "Botswana Pula", r: 13.6, f: "🇧🇼" },
+  MZN: { n: "Mozambican Metical", r: 63.8, f: "🇲🇿" },
+  AOA: { n: "Angolan Kwanza", r: 900, f: "🇦🇴" },
+  MUR: { n: "Mauritian Rupee", r: 46, f: "🇲🇺" },
+  XOF: { n: "West African CFA", r: 603, f: "🌍" },
+  XAF: { n: "Central African CFA", r: 603, f: "🌍" },
+  MGA: { n: "Malagasy Ariary", r: 4600, f: "🇲🇬" },
+  CNY: { n: "Chinese Yuan", r: 7.22, f: "🇨🇳" },
+  HKD: { n: "Hong Kong Dollar", r: 7.81, f: "🇭🇰" },
+  MOP: { n: "Macau Pataca", r: 8.05, f: "🇲🇴" },
+  TWD: { n: "Taiwan Dollar", r: 32.3, f: "🇹🇼" },
+  JPY: { n: "Japanese Yen", r: 151, f: "🇯🇵" },
+  KRW: { n: "South Korean Won", r: 1355, f: "🇰🇷" },
+  KPW: { n: "North Korean Won", r: 900, f: "🇰🇵" },
+  MNT: { n: "Mongolian Tugrik", r: 3400, f: "🇲🇳" },
+  KZT: { n: "Kazakhstani Tenge", r: 490, f: "🇰🇿" },
+  UZS: { n: "Uzbek Som", r: 12700, f: "🇺🇿" },
+  KGS: { n: "Kyrgyz Som", r: 87, f: "🇰🇬" },
+  TJS: { n: "Tajik Somoni", r: 10.7, f: "🇹🇯" },
+  TMT: { n: "Turkmen Manat", r: 3.5, f: "🇹🇲" },
+  AZN: { n: "Azerbaijani Manat", r: 1.7, f: "🇦🇿" },
+  AMD: { n: "Armenian Dram", r: 390, f: "🇦🇲" },
+  GEL: { n: "Georgian Lari", r: 2.7, f: "🇬🇪" },
+  AFN: { n: "Afghan Afghani", r: 70, f: "🇦🇫" },
+  PKR: { n: "Pakistani Rupee", r: 278, f: "🇵🇰" },
+  BDT: { n: "Bangladeshi Taka", r: 118, f: "🇧🇩" },
+  LKR: { n: "Sri Lankan Rupee", r: 296, f: "🇱🇰" },
+  NPR: { n: "Nepalese Rupee", r: 140.8, f: "🇳🇵" },
+  BTN: { n: "Bhutanese Ngultrum", r: 84, f: "🇧🇹" },
+  MVR: { n: "Maldivian Rufiyaa", r: 15.4, f: "🇲🇻" },
+  MMK: { n: "Myanmar Kyat", r: 2100, f: "🇲🇲" },
+  THB: { n: "Thai Baht", r: 35.2, f: "🇹🇭" },
+  LAK: { n: "Lao Kip", r: 21500, f: "🇱🇦" },
+  KHR: { n: "Cambodian Riel", r: 4100, f: "🇰🇭" },
+  VND: { n: "Vietnamese Dong", r: 25400, f: "🇻🇳" },
+  MYR: { n: "Malaysian Ringgit", r: 4.48, f: "🇲🇾" },
+  SGD: { n: "Singapore Dollar", r: 1.34, f: "🇸🇬" },
+  BND: { n: "Brunei Dollar", r: 1.34, f: "🇧🇳" },
+  IDR: { n: "Indonesian Rupiah", r: 15800, f: "🇮🇩" },
+  PHP: { n: "Philippine Peso", r: 57.2, f: "🇵🇭" },
+  AUD: { n: "Australian Dollar", r: 1.52, f: "🇦🇺" },
+  NZD: { n: "New Zealand Dollar", r: 1.64, f: "🇳🇿" },
+  FJD: { n: "Fijian Dollar", r: 2.25, f: "🇫🇯" },
+  PGK: { n: "Papua New Guinean Kina", r: 3.9, f: "🇵🇬" },
+  CAD: { n: "Canadian Dollar", r: 1.36, f: "🇨🇦" },
+  MXN: { n: "Mexican Peso", r: 17.6, f: "🇲🇽" },
+  GTQ: { n: "Guatemalan Quetzal", r: 7.7, f: "🇬🇹" },
+  CRC: { n: "Costa Rican Colon", r: 520, f: "🇨🇷" },
+  PAB: { n: "Panamanian Balboa", r: 1, f: "🇵🇦" },
+  DOP: { n: "Dominican Peso", r: 60, f: "🇩🇴" },
+  JMD: { n: "Jamaican Dollar", r: 156, f: "🇯🇲" },
+  TTD: { n: "Trinidad Dollar", r: 6.8, f: "🇹🇹" },
+  HTG: { n: "Haitian Gourde", r: 132, f: "🇭🇹" },
+  CUP: { n: "Cuban Peso", r: 24, f: "🇨🇺" },
+  HNL: { n: "Honduran Lempira", r: 24.8, f: "🇭🇳" },
+  NIO: { n: "Nicaraguan Cordoba", r: 36.8, f: "🇳🇮" },
+  BZD: { n: "Belize Dollar", r: 2, f: "🇧🇿" },
+  SVC: { n: "Salvadoran Colon", r: 8.75, f: "🇸🇻" },
+  BRL: { n: "Brazilian Real", r: 5.45, f: "🇧🇷" },
+  ARS: { n: "Argentine Peso", r: 980, f: "🇦🇷" },
+  CLP: { n: "Chilean Peso", r: 950, f: "🇨🇱" },
+  COP: { n: "Colombian Peso", r: 4300, f: "🇨🇴" },
+  PEN: { n: "Peruvian Sol", r: 3.75, f: "🇵🇪" },
+  UYU: { n: "Uruguayan Peso", r: 39, f: "🇺🇾" },
+  PYG: { n: "Paraguayan Guarani", r: 7800, f: "🇵🇾" },
+  BOB: { n: "Bolivian Boliviano", r: 6.9, f: "🇧🇴" },
+  VES: { n: "Venezuelan Bolivar", r: 40, f: "🇻🇪" },
+  GYD: { n: "Guyanese Dollar", r: 209, f: "🇬🇾" },
+  SRD: { n: "Surinamese Dollar", r: 35, f: "🇸🇷" },
+  CHF: { n: "Swiss Franc", r: 0.88, f: "🇨🇭" },
+  SEK: { n: "Swedish Krona", r: 10.5, f: "🇸🇪" },
+  NOK: { n: "Norwegian Krone", r: 10.7, f: "🇳🇴" },
+  DKK: { n: "Danish Krone", r: 6.87, f: "🇩🇰" },
+  ISK: { n: "Icelandic Krona", r: 138, f: "🇮🇸" },
+  PLN: { n: "Polish Zloty", r: 3.97, f: "🇵🇱" },
+  CZK: { n: "Czech Koruna", r: 23.2, f: "🇨🇿" },
+  HUF: { n: "Hungarian Forint", r: 360, f: "🇭🇺" },
+  RON: { n: "Romanian Leu", r: 4.58, f: "🇷🇴" },
+  BGN: { n: "Bulgarian Lev", r: 1.8, f: "🇧🇬" },
+  RSD: { n: "Serbian Dinar", r: 108, f: "🇷🇸" },
+  HRK: { n: "Croatian Kuna", r: 6.93, f: "🇭🇷" },
+  BAM: { n: "Bosnian Mark", r: 1.8, f: "🇧🇦" },
+  MKD: { n: "Macedonian Denar", r: 56.5, f: "🇲🇰" },
+  ALL: { n: "Albanian Lek", r: 92, f: "🇦🇱" },
+  MDL: { n: "Moldovan Leu", r: 17.8, f: "🇲🇩" },
+  UAH: { n: "Ukrainian Hryvnia", r: 41, f: "🇺🇦" },
+  BYN: { n: "Belarusian Ruble", r: 3.27, f: "🇧🇾" },
+  RUB: { n: "Russian Ruble", r: 92, f: "🇷🇺" },
+  KZT2: { n: "Kazakh Tenge", r: 490, f: "🇰🇿" },
+  LSL: { n: "Lesotho Loti", r: 18.4, f: "🇱🇸" },
+  SZL: { n: "Swazi Lilangeni", r: 18.4, f: "🇸🇿" },
+  NAD: { n: "Namibian Dollar", r: 18.4, f: "🇳🇦" },
+  MWK: { n: "Malawian Kwacha", r: 1740, f: "🇲🇼" },
+  ZWL: { n: "Zimbabwean Dollar", r: 13, f: "🇿🇼" },
+  SCR: { n: "Seychellois Rupee", r: 13.5, f: "🇸🇨" },
+  CVE: { n: "Cape Verde Escudo", r: 101, f: "🇨🇻" },
+  STN: { n: "Sao Tome Dobra", r: 22.5, f: "🇸🇹" },
+  GMD: { n: "Gambian Dalasi", r: 70, f: "🇬🇲" },
+  GNF: { n: "Guinean Franc", r: 8600, f: "🇬🇳" },
+  LRD: { n: "Liberian Dollar", r: 190, f: "🇱🇷" },
+  SLL: { n: "Sierra Leonean Leone", r: 22000, f: "🇸🇱" },
+  SOS: { n: "Somali Shilling", r: 571, f: "🇸🇴" },
+  DJF: { n: "Djiboutian Franc", r: 178, f: "🇩🇯" },
+  ERN: { n: "Eritrean Nakfa", r: 15, f: "🇪🇷" },
+  SSP: { n: "South Sudanese Pound", r: 1300, f: "🇸🇸" },
+  CDF: { n: "Congolese Franc", r: 2800, f: "🇨🇩" },
+  BIF: { n: "Burundian Franc", r: 2900, f: "🇧🇮" },
+  KMF: { n: "Comorian Franc", r: 452, f: "🇰🇲" },
+  MRO: { n: "Mauritanian Ouguiya", r: 39.8, f: "🇲🇷" },
+};
+
+/* Short symbols for the input prefix (fallback: ISO code) */
+window.BS_SYMBOLS = {
+  USD: "$", EUR: "€", GBP: "£", INR: "₹", JPY: "¥", CNY: "¥", KRW: "₩", RUB: "₽",
+  TRY: "₺", AED: "د.إ", SAR: "﷼", QAR: "ر.ق", KWD: "د.ك", ILS: "₪", EGP: "E£",
+  NGN: "₦", ZAR: "R", BRL: "R$", MXN: "MX$", ARS: "AR$", CLP: "CL$", COP: "CO$",
+  CAD: "C$", AUD: "A$", NZD: "NZ$", SGD: "S$", HKD: "HK$", TWD: "NT$", THB: "฿",
+  VND: "₫", IDR: "Rp", MYR: "RM", PHP: "₱", PKR: "₨", BDT: "৳", LKR: "Rs",
+  NPR: "रू", CHF: "Fr", PLN: "zł", CZK: "Kč", HUF: "Ft", SEK: "kr", NOK: "kr",
+  DKK: "kr", UAH: "₴", KZT: "₸", BDT2: "৳",
+};
+</script>
+<script>/* Bachat Setu — languages + strings (part 1: English + Indian languages) */
+window.BS_LANGS = [
+  { code: "en", native: "English", flag: "🇬🇧", dir: "ltr", locale: "en-US" },
+  { code: "hi", native: "हिन्दी", flag: "🇮🇳", dir: "ltr", locale: "hi-IN" },
+  { code: "bn", native: "বাংলা", flag: "🇧🇩", dir: "ltr", locale: "bn-BD" },
+  { code: "ta", native: "தமிழ்", flag: "🇮🇳", dir: "ltr", locale: "ta-IN" },
+  { code: "te", native: "తెలుగు", flag: "🇮🇳", dir: "ltr", locale: "te-IN" },
+  { code: "mr", native: "मराठी", flag: "🇮🇳", dir: "ltr", locale: "mr-IN" },
+  { code: "gu", native: "ગુજરાતી", flag: "🇮🇳", dir: "ltr", locale: "gu-IN" },
+  { code: "kn", native: "ಕನ್ನಡ", flag: "🇮🇳", dir: "ltr", locale: "kn-IN" },
+  { code: "ml", native: "മലയാളം", flag: "🇮🇳", dir: "ltr", locale: "ml-IN" },
+  { code: "pa", native: "ਪੰਜਾਬੀ", flag: "🇮🇳", dir: "ltr", locale: "pa-IN" },
+  { code: "ur", native: "اردو", flag: "🇵🇰", dir: "rtl", locale: "ur-PK" },
+  { code: "es", native: "Español", flag: "🇪🇸", dir: "ltr", locale: "es-ES" },
+  { code: "fr", native: "Français", flag: "🇫🇷", dir: "ltr", locale: "fr-FR" },
+  { code: "de", native: "Deutsch", flag: "🇩🇪", dir: "ltr", locale: "de-DE" },
+  { code: "pt", native: "Português", flag: "🇵🇹", dir: "ltr", locale: "pt-BR" },
+  { code: "it", native: "Italiano", flag: "🇮🇹", dir: "ltr", locale: "it-IT" },
+  { code: "nl", native: "Nederlands", flag: "🇳🇱", dir: "ltr", locale: "nl-NL" },
+  { code: "ru", native: "Русский", flag: "🇷🇺", dir: "ltr", locale: "ru-RU" },
+  { code: "ar", native: "العربية", flag: "🇸🇦", dir: "rtl", locale: "ar-SA" },
+  { code: "fa", native: "فارسی", flag: "🇮🇷", dir: "rtl", locale: "fa-IR" },
+  { code: "zh", native: "中文", flag: "🇨🇳", dir: "ltr", locale: "zh-CN" },
+  { code: "ja", native: "日本語", flag: "🇯🇵", dir: "ltr", locale: "ja-JP" },
+  { code: "ko", native: "한국어", flag: "🇰🇷", dir: "ltr", locale: "ko-KR" },
+  { code: "id", native: "Bahasa Indonesia", flag: "🇮🇩", dir: "ltr", locale: "id-ID" },
+  { code: "tr", native: "Türkçe", flag: "🇹🇷", dir: "ltr", locale: "tr-TR" },
+  { code: "vi", native: "Tiếng Việt", flag: "🇻🇳", dir: "ltr", locale: "vi-VN" },
+  { code: "th", native: "ไทย", flag: "🇹🇭", dir: "ltr", locale: "th-TH" },
+  { code: "sw", native: "Kiswahili", flag: "🇰🇪", dir: "ltr", locale: "sw-KE" },
+];
+
+window.BS_CATS = [
+  { id: "grocery", icon: "🛒", share: 0.15 },
+  { id: "food", icon: "🍽️", share: 0.10 },
+  { id: "housing", icon: "🏠", share: 0.30 },
+  { id: "transport", icon: "🚗", share: 0.10 },
+  { id: "bills", icon: "🧾", share: 0.10 },
+  { id: "shopping", icon: "🛍️", share: 0.08 },
+  { id: "health", icon: "💊", share: 0.08 },
+  { id: "education", icon: "📚", share: 0.08 },
+  { id: "entertainment", icon: "🎬", share: 0.06 },
+  { id: "invest", icon: "🏦", share: 0.20 },
+  { id: "other", icon: "✨", share: 0.05 },
+];
+
+window.BS_LOANS = [
+  { id: "home", icon: "🏠" },
+  { id: "car", icon: "🚗" },
+  { id: "personal", icon: "💳" },
+  { id: "edu", icon: "🎓" },
+  { id: "card", icon: "💠" },
+  { id: "other", icon: "📄" },
+];
+
+window.BS_DICT = {
+  en: {
+    tag: "Plan your salary, build your savings",
+    "ob.title": "Let's set you up", "ob.sub": "Two quick things, then your numbers.",
+    "ob.name": "Your name", "ob.namePh": "e.g. Riya", "ob.age": "Your age", "ob.next": "Continue",
+    "ob.income": "Your monthly salary", "ob.incomeSub": "Take-home salary, after tax.",
+    "ob.start": "Start budgeting", "ob.back": "Back",
+    "d.hello": "Hello", "d.years": "years", "d.salary": "Monthly salary",
+    "d.expenses": "Total spending", "d.savings": "You can save", "d.rate": "Saving rate",
+    "d.addCat": "Add category", "d.pick": "Pick a category", "d.amount": "Amount",
+    "d.add": "Add", "d.addMore": "Add & add another", "d.finish": "Done — show my plan",
+    "d.cancel": "Cancel", "d.customName": "Category name",
+    "d.bar": "Where your money goes", "d.barHint": "Share of your salary, category by category",
+    "d.compare": "Salary vs spending", "d.plan": "Your plan", "d.income": "Income",
+    "d.spending": "Spending", "d.savingsWord": "Savings",
+    "d.loans": "Loans & EMI", "d.addLoan": "Add loan / EMI", "d.loanPick": "Pick a loan type",
+    "d.emi": "Monthly EMI", "d.months": "Total months", "d.paid": "Months already paid",
+    "d.intRate": "Interest % per year (optional)", "d.payable": "Total payable",
+    "d.monthsLeft": "months left", "d.emiShare": "of salary goes to EMIs",
+    "d.totalEmi": "Total EMI", "d.noLoan": "No loans added.", "d.principal": "Loan amount (approx.)",
+    "d.interest": "Interest (approx.)",
+    "d.ai": "AI money coach", "d.aiHint": "A free AI checks your plan and suggests how to save more.",
+    "d.aiAsk": "Get my advice", "d.aiThinking": "Thinking…", "d.aiLocal": "Offline advice",
+    "d.aiFail": "AI is unreachable — showing offline advice.",
+    "d.language": "Language", "d.currency": "Currency", "d.search": "Search…",
+    "d.restart": "Start over", "d.delete": "Delete", "d.edit": "Edit",
+    "d.empty": "No categories yet — tap “Add category”.",
+    "d.goal": "Aim to save at least", "d.perMonth": "per month", "d.monthShort": "mo",
+    "d.verdictOk": "Your plan fits your salary.", "d.verdictTight": "Your plan is tight — little room for surprises.",
+    "d.verdictOver": "You are spending more than you earn.",
+    "d.saved": "Saved", "d.removed": "Removed", "d.added": "Added",
+    "tip.good": "Your savings rate is healthy — keep it up.",
+    "tip.saveLow": "Try to keep at least 20% of your salary as savings.",
+    "tip.rent": "Housing takes more than 30% of your salary. A cheaper place or a roommate would free up a lot.",
+    "tip.food": "Food and groceries cross 25% of your salary. Cooking at home and fewer delivery orders saves the most.",
+    "tip.ent": "Entertainment is above 10%. A fixed monthly cap frees up money.",
+    "tip.shop": "Shopping is heavy. Try a 48-hour rule before non-essential buys.",
+    "tip.emi": "EMIs take over 40% of your salary — that is risky. Pay the costliest loan first and avoid new ones.",
+    "tip.emg": "Build an emergency fund of 6 months of spending before big investments.",
+    "tip.invest": "Move your savings into an index fund or RD on salary day, before you spend.",
+    "cat.grocery": "Grocery", "cat.food": "Food & dining", "cat.housing": "Rent / Home",
+    "cat.transport": "Transport", "cat.bills": "Bills & utilities", "cat.shopping": "Shopping",
+    "cat.health": "Health", "cat.education": "Education", "cat.entertainment": "Entertainment",
+    "cat.invest": "Savings & investment", "cat.other": "Other",
+    "loan.home": "Home loan", "loan.car": "Car loan", "loan.personal": "Personal loan",
+    "loan.edu": "Education loan", "loan.card": "Credit card EMI", "loan.other": "Other loan",
+  },
+
+  hi: {
+    tag: "सैलरी प्लान करें, बचत बनाएँ",
+    "ob.title": "चलिए शुरू करें", "ob.sub": "दो छोटी बातें, फिर आपके आँकड़े।",
+    "ob.name": "आपका नाम", "ob.namePh": "जैसे रिया", "ob.age": "आपकी उम्र", "ob.next": "आगे बढ़ें",
+    "ob.income": "आपकी मासिक सैलरी", "ob.incomeSub": "टैक्स के बाद हाथ में आने वाली सैलरी।",
+    "ob.start": "बजट शुरू करें", "ob.back": "पीछे",
+    "d.hello": "नमस्ते", "d.years": "साल", "d.salary": "मासिक सैलरी",
+    "d.expenses": "कुल खर्च", "d.savings": "आप बचा सकते हैं", "d.rate": "बचत दर",
+    "d.addCat": "श्रेणी जोड़ें", "d.pick": "श्रेणी चुनें", "d.amount": "राशि",
+    "d.add": "जोड़ें", "d.addMore": "जोड़ें और अगली जोड़ें", "d.finish": "बस — मेरा प्लान दिखाएँ",
+    "d.cancel": "रद्द करें", "d.customName": "श्रेणी का नाम",
+    "d.bar": "आपका पैसा कहाँ जाता है", "d.barHint": "सैलरी का हिस्सा, हर श्रेणी में",
+    "d.compare": "सैलरी बनाम खर्च", "d.plan": "आपका प्लान", "d.income": "आय",
+    "d.spending": "खर्च", "d.savingsWord": "बचत",
+    "d.loans": "लोन और EMI", "d.addLoan": "लोन / EMI जोड़ें", "d.loanPick": "लोन का प्रकार चुनें",
+    "d.emi": "मासिक EMI", "d.months": "कुल महीने", "d.paid": "कितने महीने दे दिए",
+    "d.intRate": "ब्याज दर % सालाना (वैकल्पिक)", "d.payable": "कुल देना होगा",
+    "d.monthsLeft": "महीने बाकी", "d.emiShare": "सैलरी का हिस्सा EMI में",
+    "d.totalEmi": "कुल EMI", "d.noLoan": "कोई लोन नहीं जोड़ा।", "d.principal": "लोन राशि (लगभग)",
+    "d.interest": "ब्याज (लगभग)",
+    "d.ai": "AI पैसा कोच", "d.aiHint": "मुफ़्त AI आपका प्लान देखकर बचत के तरीके बताता है।",
+    "d.aiAsk": "मेरी सलाह लें", "d.aiThinking": "सोच रहा है…", "d.aiLocal": "ऑफ़लाइन सलाह",
+    "d.aiFail": "AI से संपर्क नहीं हुआ — ऑफ़लाइन सलाह दिखा रहे हैं।",
+    "d.language": "भाषा", "d.currency": "मुद्रा", "d.search": "खोजें…",
+    "d.restart": "फिर से शुरू", "d.delete": "हटाएँ", "d.edit": "बदलें",
+    "d.empty": "अभी कोई श्रेणी नहीं — “श्रेणी जोड़ें” दबाएँ।",
+    "d.goal": "कम से कम इतना बचाने का लक्ष्य रखें", "d.perMonth": "प्रति माह", "d.monthShort": "माह",
+    "d.verdictOk": "आपका प्लान सैलरी में फिट बैठता है।", "d.verdictTight": "प्लान तंग है — अचानक खर्च की जगह कम है।",
+    "d.verdictOver": "आप कमाई से ज़्यादा खर्च कर रहे हैं।",
+    "d.saved": "सेव हो गया", "d.removed": "हटा दिया", "d.added": "जोड़ दिया",
+    "tip.good": "आपकी बचत दर अच्छी है — ऐसे ही चलाते रहें।",
+    "tip.saveLow": "सैलरी का कम से कम 20% बचाने की कोशिश करें।",
+    "tip.rent": "घर/किराया सैलरी का 30% से ज़्यादा है। सस्ता घर या रूममेट लेने से बहुत बचेगा।",
+    "tip.food": "खाना और किराना सैलरी का 25% से ऊपर है। घर का खाना और कम ऑर्डर सबसे ज़्यादा बचाते हैं।",
+    "tip.ent": "मनोरंजन 10% से ज़्यादा है। एक तय मासिक सीमा पैसा बचाएगी।",
+    "tip.shop": "खरीदारी ज़्यादा है। गैर-ज़रूरी चीज़ों से पहले 48 घंटे रुकें।",
+    "tip.emi": "EMI सैलरी का 40% से ज़्यादा ले रहे हैं — यह जोखिम है। सबसे महँगा लोन पहले चुकाएँ।",
+    "tip.emg": "बड़े निवेश से पहले 6 महीने के खर्च का इमरजेंसी फंड बनाएँ।",
+    "tip.invest": "बचत को सैलरी वाले दिन ही इंडेक्स फंड या RD में डालें, खर्च से पहले।",
+    "cat.grocery": "किराना", "cat.food": "खाना-पीना", "cat.housing": "किराया / घर",
+    "cat.transport": "सफ़र", "cat.bills": "बिल और यूटिलिटी", "cat.shopping": "खरीदारी",
+    "cat.health": "सेहत", "cat.education": "पढ़ाई", "cat.entertainment": "मनोरंजन",
+    "cat.invest": "बचत और निवेश", "cat.other": "अन्य",
+    "loan.home": "होम लोन", "loan.car": "कार लोन", "loan.personal": "पर्सनल लोन",
+    "loan.edu": "एजुकेशन लोन", "loan.card": "क्रेडिट कार्ड EMI", "loan.other": "अन्य लोन",
+  },
+
+  bn: {
+    tag: "বেতনের পরিকল্পনা করুন, সঞ্চয় গড়ুন",
+    "ob.title": "চলুন শুরু করি", "ob.sub": "দুটি ছোট তথ্য, তারপর আপনার হিসাব।",
+    "ob.name": "আপনার নাম", "ob.namePh": "যেমন রিয়া", "ob.age": "আপনার বয়স", "ob.next": "এগিয়ে যান",
+    "ob.income": "আপনার মাসিক বেতন", "ob.incomeSub": "কর কাটার পর হাতে পাওয়া বেতন।",
+    "ob.start": "বাজেট শুরু করুন", "ob.back": "পিছনে",
+    "d.hello": "নমস্কার", "d.years": "বছর", "d.salary": "মাসিক বেতন",
+    "d.expenses": "মোট খরচ", "d.savings": "আপনি সঞ্চয় করতে পারেন", "d.rate": "সঞ্চয়ের হার",
+    "d.addCat": "বিভাগ যোগ করুন", "d.pick": "বিভাগ বেছে নিন", "d.amount": "পরিমাণ",
+    "d.add": "যোগ করুন", "d.addMore": "যোগ করে আরেকটি দিন", "d.finish": "শেষ — আমার পরিকল্পনা দেখান",
+    "d.cancel": "বাতিল", "d.customName": "বিভাগের নাম",
+    "d.bar": "আপনার টাকা কোথায় যায়", "d.barHint": "বেতনের অংশ, বিভাগ অনুযায়ী",
+    "d.compare": "বেতন বনাম খরচ", "d.plan": "আপনার পরিকল্পনা", "d.income": "আয়",
+    "d.spending": "খরচ", "d.savingsWord": "সঞ্চয়",
+    "d.loans": "ঋণ ও EMI", "d.addLoan": "ঋণ / EMI যোগ করুন", "d.loanPick": "ঋণের ধরন বুনুন",
+    "d.emi": "মাসিক EMI", "d.months": "মোট মাস", "d.paid": "কত মাস দেওয়া হয়েছে",
+    "d.intRate": "বার্ষিক সুদ % (ঐচ্ছিক)", "d.payable": "মোট দিতে হবে",
+    "d.monthsLeft": "মাস বাকি", "d.emiShare": "বেতনের অংশ EMI-তে",
+    "d.totalEmi": "মোট EMI", "d.noLoan": "কোনো ঋণ যোগ করা হয়নি।", "d.principal": "ঋণের পরিমাণ (প্রায়)",
+    "d.interest": "সুদ (প্রায়)",
+    "d.ai": "AI টাকা কোচ", "d.aiHint": "বিনামূল্যের AI আপনার পরিকল্পনা দেখে সঞ্চয়ের উপায় বলে।",
+    "d.aiAsk": "আমার পরামর্শ নিন", "d.aiThinking": "ভাবছে…", "d.aiLocal": "অফলাইন পরামর্শ",
+    "d.aiFail": "AI-তে পৌঁছানো যায়নি — অফলাইন পরামর্শ দেখানো হচ্ছে।",
+    "d.language": "ভাষা", "d.currency": "মুদ্রা", "d.search": "খুঁজুন…",
+    "d.restart": "আবার শুরু", "d.delete": "মুছুন", "d.edit": "সম্পাদনা",
+    "d.empty": "এখনো কোনো বিভাগ নেই — “বিভাগ যোগ করুন” চাপুন।",
+    "d.goal": "অন্তত এত সঞ্চয়ের লক্ষ্য রাখুন", "d.perMonth": "প্রতি মাস", "d.monthShort": "মাস",
+    "d.verdictOk": "আপনার পরিকল্পনা বেতনের সঙ্গে মিলছে।", "d.verdictTight": "পরিকল্পনা টানটান — হঠাৎ খরচের জায়গা কম।",
+    "d.verdictOver": "আপনি আয়ের চেয়ে বেশি খরচ করছেন।",
+    "d.saved": "সংরক্ষিত", "d.removed": "মুছে ফেলা হয়েছে", "d.added": "যোগ হয়েছে",
+    "tip.good": "আপনার সঞ্চয়ের হার ভালো — এভাবেই চালান।",
+    "tip.saveLow": "বেতনের অন্তত ২০% সঞ্চয় করার চেষ্টা করুন।",
+    "tip.rent": "বাসা/ভাড়া বেতনের ৩০% ছাড়িয়ে গেছে। সস্তা বাসা বা রুমমেট অনেক বাঁচাবে।",
+    "tip.food": "খাবার ও বাজার বেতনের ২৫% ছাড়িয়ে গেছে। ঘরের রান্না ও কম অর্ডার সবচেয়ে বেশি বাঁচায়।",
+    "tip.ent": "বিনোদন ১০% ছাড়িয়ে গেছে। নির্দিষ্ট মাসিক সীমা টাকা বাঁচাবে।",
+    "tip.shop": "কেনাকাটা বেশি হচ্ছে। অপ্রয়োজনীয় কেনার আগে ৪৮ ঘণ্টা অপেক্ষা করুন।",
+    "tip.emi": "EMI বেতনের ৪০% ছাড়িয়ে গেছে — এটি ঝুঁকিপূর্ণ। সবচেয়ে দামি ঋণ আগে শোধ করুন।",
+    "tip.emg": "বড় বিনিয়োগের আগে ৬ মাসের খরচের ইমার্জেন্সি ফান্ড গড়ুন।",
+    "tip.invest": "বেতনের দিনেই সঞ্চয় ইনডেক্স ফান্ড বা RD-তে রাখুন।",
+    "cat.grocery": "বাজার", "cat.food": "খাবার", "cat.housing": "বাড়ি ভাড়া",
+    "cat.transport": "যাতায়াত", "cat.bills": "বিল ও ইউটিলিটি", "cat.shopping": "কেনাকাটা",
+    "cat.health": "স্বাস্থ্য", "cat.education": "শিক্ষা", "cat.entertainment": "বিনোদন",
+    "cat.invest": "সঞ্চয় ও বিনিয়োগ", "cat.other": "অন্যান্য",
+    "loan.home": "হোম লোন", "loan.car": "কার লোন", "loan.personal": "পার্সোনাল লোন",
+    "loan.edu": "এডুকেশন লোন", "loan.card": "ক্রেডিট কার্ড EMI", "loan.other": "অন্য ঋণ",
+  },
+
+  ta: {
+    tag: "சம்பளத்தை திட்டமிடுங்கள், சேமிப்பை உருவாக்குங்கள்",
+    "ob.title": "தொடங்குவோம்", "ob.sub": "இரண்டு சிறு விவரங்கள், பிறகு உங்கள் கணக்கு.",
+    "ob.name": "உங்கள் பெயர்", "ob.namePh": "உ.ம். ரியா", "ob.age": "உங்கள் வயது", "ob.next": "தொடரவும்",
+    "ob.income": "உங்கள் மாத சம்பளம்", "ob.incomeSub": "வரி நீக்கிய பின் கையில் வரும் சம்பளம்.",
+    "ob.start": "பட்ஜெட் தொடங்கு", "ob.back": "பின்",
+    "d.hello": "வணக்கம்", "d.years": "வயது", "d.salary": "மாத சம்பளம்",
+    "d.expenses": "மொத்த செலவு", "d.savings": "நீங்கள் சேமிக்கலாம்", "d.rate": "சேமிப்பு விகிதம்",
+    "d.addCat": "வகை சேர்", "d.pick": "வகையைத் தேர்ந்தெடு", "d.amount": "தொகை",
+    "d.add": "சேர்", "d.addMore": "சேர்த்து மற்றொன்று சேர்", "d.finish": "முடிந்தது — திட்டத்தைக் காட்டு",
+    "d.cancel": "ரத்து", "d.customName": "வகையின் பெயர்",
+    "d.bar": "உங்கள் பணம் எங்கே போகிறது", "d.barHint": "சம்பளத்தின் பங்கு, வகை வாரியாக",
+    "d.compare": "சம்பளம் vs செலவு", "d.plan": "உங்கள் திட்டம்", "d.income": "வருமானம்",
+    "d.spending": "செலவு", "d.savingsWord": "சேமிப்பு",
+    "d.loans": "கடன்கள் & EMI", "d.addLoan": "கடன் / EMI சேர்", "d.loanPick": "கடன் வகையைத் தேர்ந்தெடு",
+    "d.emi": "மாத EMI", "d.months": "மொத்த மாதங்கள்", "d.paid": "ஏற்கனவே செலுத்திய மாதங்கள்",
+    "d.intRate": "ஆண்டு வட்டி % (விருப்பம்)", "d.payable": "மொத்தம் செலுத்த வேண்டியது",
+    "d.monthsLeft": "மாதங்கள் மீதம்", "d.emiShare": "சம்பளத்தில் EMI பங்கு",
+    "d.totalEmi": "மொத்த EMI", "d.noLoan": "கடன் எதுவும் சேர்க்கப்படவில்லை.", "d.principal": "கடன் தொகை (தோராயம்)",
+    "d.interest": "வட்டி (தோராயம்)",
+    "d.ai": "AI பணம் பயிற்சியாளர்", "d.aiHint": "இலவச AI உங்கள் திட்டத்தைப் பார்த்து சேமிப்பு வழிகளைச் சொல்லும்.",
+    "d.aiAsk": "என் ஆலோசனை பெறு", "d.aiThinking": "யோசிக்கிறது…", "d.aiLocal": "ஆஃப்லைன் ஆலோசனை",
+    "d.aiFail": "AI-ஐ அடைய முடியவில்லை — ஆஃப்லைன் ஆலோசனை காட்டப்படுகிறது.",
+    "d.language": "மொழி", "d.currency": "நாணயம்", "d.search": "தேடு…",
+    "d.restart": "மீண்டும் தொடங்கு", "d.delete": "நீக்கு", "d.edit": "திருத்து",
+    "d.empty": "இன்னும் வகைகள் இல்லை — “வகை சேர்” அழுத்துங்கள்.",
+    "d.goal": "குறைந்தது இவ்வளவு சேமிக்க இலக்கு வையுங்கள்", "d.perMonth": "மாதத்திற்கு", "d.monthShort": "மா",
+    "d.verdictOk": "உங்கள் திட்டம் சம்பளத்திற்கு பொருந்துகிறது.", "d.verdictTight": "திட்டம் இறுக்கம் — எதிர்பாராத செலவுக்கு இடமில்லை.",
+    "d.verdictOver": "வருமானத்தை விட அதிகம் செலவு செய்கிறீர்கள்.",
+    "d.saved": "சேமிக்கப்பட்டது", "d.removed": "நீக்கப்பட்டது", "d.added": "சேர்க்கப்பட்டது",
+    "tip.good": "உங்கள் சேமிப்பு விகிதம் நல்லது — இதைத் தொடருங்கள்.",
+    "tip.saveLow": "சம்பளத்தில் குறைந்தது 20% சேமிக்க முயலுங்கள்.",
+    "tip.rent": "வீடு/வாடகை சம்பளத்தில் 30%-க்கு மேல் உள்ளது. மலிவான வீடு அல்லது ரூம்மேட் நிறைய மிச்சப்படுத்தும்.",
+    "tip.food": "உணவு மற்றும் மளிகை சம்பளத்தில் 25%-ஐ தாண்டுகிறது. வீட்டு சமையல் அதிகம் மிச்சப்படுத்தும்.",
+    "tip.ent": "பொழுதுபோக்கு 10%-க்கு மேல் உள்ளது. நிலையான மாத வரம்பு பணத்தை மிச்சப்படுத்தும்.",
+    "tip.shop": "ஷாப்பிங் அதிகம். அவசியமில்லாத வாங்கலுக்கு முன் 48 மணி நேரம் காத்திருங்கள்.",
+    "tip.emi": "EMI சம்பளத்தில் 40%-க்கு மேல் — ஆபத்து. விலை அதிகமான கடனை முதலில் அடையுங்கள்.",
+    "tip.emg": "பெரிய முதலீட்டுக்கு முன் 6 மாத செலவுக்கான அவசர நிதி கட்டுங்கள்.",
+    "tip.invest": "சம்பள நாளிலேயே சேமிப்பை இன்டெக்ஸ் ஃபண்ட் அல்லது RD-யில் போடுங்கள்.",
+    "cat.grocery": "மளிகை", "cat.food": "உணவு", "cat.housing": "வீடு/வாடகை",
+    "cat.transport": "பயணம்", "cat.bills": "பில் & பயன்பாடு", "cat.shopping": "ஷாப்பிங்",
+    "cat.health": "உடல்நலம்", "cat.education": "கல்வி", "cat.entertainment": "பொழுதுபோக்கு",
+    "cat.invest": "சேமிப்பு & முதலீடு", "cat.other": "மற்றவை",
+    "loan.home": "வீட்டுக் கடன்", "loan.car": "கார் கடன்", "loan.personal": "தனிநபர் கடன்",
+    "loan.edu": "கல்விக் கடன்", "loan.card": "கிரெடிட் கார்டு EMI", "loan.other": "மற்ற கடன்",
+  },
+
+  te: {
+    tag: "జీతాన్ని ప్లాన్ చేయండి, పొదుపు పెంచుకోండి",
+    "ob.title": "మొదలుపెడతాం", "ob.sub": "రెండు చిన్న విషయాలు, తర్వాత మీ లెక్కలు.",
+    "ob.name": "మీ పేరు", "ob.namePh": "ఉదా. రియా", "ob.age": "మీ వయస్సు", "ob.next": "కొనసాగించు",
+    "ob.income": "మీ నెల జీతం", "ob.incomeSub": "పన్ను తర్వాత చేతికి వచ్చే జీతం.",
+    "ob.start": "బడ్జెట్ మొదలుపెట్టు", "ob.back": "వెనుక",
+    "d.hello": "నమస్కారం", "d.years": "సంవత్సరాలు", "d.salary": "నెల జీతం",
+    "d.expenses": "మొత్తం ఖర్చు", "d.savings": "మీరు పొదుపు చేయగలరు", "d.rate": "పొదుపు రేటు",
+    "d.addCat": "వర్గం జోడించు", "d.pick": "వర్గాన్ని ఎంచుకో", "d.amount": "మొత్తం",
+    "d.add": "జోడించు", "d.addMore": "జోడించి మరొకటి చేర్చు", "d.finish": "అయింది — నా ప్లాన్ చూపించు",
+    "d.cancel": "రద్దు", "d.customName": "వర్గం పేరు",
+    "d.bar": "మీ డబ్బు ఎక్కడికి పోతుంది", "d.barHint": "జీతంలో వాటా, వర్గం వారీగా",
+    "d.compare": "జీతం vs ఖర్చు", "d.plan": "మీ ప్లాన్", "d.income": "ఆదాయం",
+    "d.spending": "ఖర్చు", "d.savingsWord": "పొదుపు",
+    "d.loans": "రుణాలు & EMI", "d.addLoan": "రుణం / EMI జోడించు", "d.loanPick": "రుణ రకం ఎంచుకో",
+    "d.emi": "నెల EMI", "d.months": "మొత్తం నెలలు", "d.paid": "ఇప్పటికే చెల్లించిన నెలలు",
+    "d.intRate": "సంవత్సర వడ్డీ % (ఐచ్ఛికం)", "d.payable": "మొత్తం చెల్లించాలి",
+    "d.monthsLeft": "నెలలు మిగిలాయి", "d.emiShare": "జీతంలో EMI వాటా",
+    "d.totalEmi": "మొత్తం EMI", "d.noLoan": "ఏ రుణం జోడించలేదు.", "d.principal": "రుణ మొత్తం (సుమారు)",
+    "d.interest": "వడ్డీ (సుమారు)",
+    "d.ai": "AI డబ్బు కోచ్", "d.aiHint": "ఉచిత AI మీ ప్లాన్ చూసి పొదుపు మార్గాలు చెబుతుంది.",
+    "d.aiAsk": "నా సలహా తీసుకో", "d.aiThinking": "ఆలోచిస్తోంది…", "d.aiLocal": "ఆఫ్‌లైన్ సలహా",
+    "d.aiFail": "AI అందుబాటులో లేదు — ఆఫ్‌లైన్ సలహా చూపిస్తున్నాం.",
+    "d.language": "భాష", "d.currency": "కరెన్సీ", "d.search": "వెతుకు…",
+    "d.restart": "మళ్లీ మొదలుపెట్టు", "d.delete": "తొలగించు", "d.edit": "మార్చు",
+    "d.empty": "ఇంకా వర్గాలు లేవు — “వర్గం జోడించు” నొక్కండి.",
+    "d.goal": "కనీసం ఇంత పొదుపు లక్ష్యం పెట్టుకోండి", "d.perMonth": "నెలకు", "d.monthShort": "నె",
+    "d.verdictOk": "మీ ప్లాన్ జీతానికి సరిపోతుంది.", "d.verdictTight": "ప్లాన్ బిగుస్తుంది — అనుకోని ఖర్చుకు చోటు తక్కువ.",
+    "d.verdictOver": "ఆదాయం కంటే ఎక్కువ ఖర్చు చేస్తున్నారు.",
+    "d.saved": "సేవ్ అయింది", "d.removed": "తొలగించబడింది", "d.added": "జోడించబడింది",
+    "tip.good": "మీ పొదుపు రేటు బాగుంది — ఇలాగే కొనసాగించండి.",
+    "tip.saveLow": "జీతంలో కనీసం 20% పొదుపు చేయడానికి ప్రయత్నించండి.",
+    "tip.rent": "ఇల్లు/అద్దె జీతంలో 30% మించింది. చౌక ఇల్లు లేదా రూమ్‌మేట్ చాలా ఆదా చేస్తుంది.",
+    "tip.food": "ఆహారం, కిరాణా జీతంలో 25% దాటింది. ఇంటి వంట ఎక్కువ ఆదా చేస్తుంది.",
+    "tip.ent": "వినోదం 10% మించింది. స్థిర నెల పరిమితి డబ్బు ఆదా చేస్తుంది.",
+    "tip.shop": "షాపింగ్ ఎక్కువగా ఉంది. అవసరం లేని కొనుగోళ్లకు 48 గంటలు ఆగండి.",
+    "tip.emi": "EMI జీతంలో 40% దాటింది — ఇది ప్రమాదం. ఖరీదైన రుణం ముందు తీర్చండి.",
+    "tip.emg": "పెద్ద పెట్టుబడుల ముందు 6 నెలల ఖర్చుల అత్యవసర నిధి కూడబెట్టండి.",
+    "tip.invest": "జీతం రోజే పొదుపును ఇండెక్స్ ఫండ్ లేదా RD లో వేయండి.",
+    "cat.grocery": "కిరాణా", "cat.food": "ఆహారం", "cat.housing": "ఇల్లు/అద్దె",
+    "cat.transport": "ప్రయాణం", "cat.bills": "బిల్లులు", "cat.shopping": "షాపింగ్",
+    "cat.health": "ఆరోగ్యం", "cat.education": "చదువు", "cat.entertainment": "వినోదం",
+    "cat.invest": "పొదుపు & పెట్టుబడి", "cat.other": "ఇతర",
+    "loan.home": "హోమ్ లోన్", "loan.car": "కార్ లోన్", "loan.personal": "పర్సనల్ లోన్",
+    "loan.edu": "ఎడ్యుకేషన్ లోన్", "loan.card": "క్రెడిట్ కార్డ్ EMI", "loan.other": "ఇతర లోన్",
+  },
+
+  mr: {
+    tag: "पगाराचे नियोजन करा, बचत वाढवा",
+    "ob.title": "चला सुरू करू", "ob.sub": "दोन छोट्या गोष्टी, मग तुमचे आकडे.",
+    "ob.name": "तुमचे नाव", "ob.namePh": "उदा. रिया", "ob.age": "तुमचे वय", "ob.next": "पुढे",
+    "ob.income": "तुमचा मासिक पगार", "ob.incomeSub": "करानंतर हातात येणारा पगार.",
+    "ob.start": "बजेट सुरू करा", "ob.back": "मागे",
+    "d.hello": "नमस्कार", "d.years": "वर्षे", "d.salary": "मासिक पगार",
+    "d.expenses": "एकूण खर्च", "d.savings": "तुम्ही बचत करू शकता", "d.rate": "बचत दर",
+    "d.addCat": "श्रेणी जोडा", "d.pick": "श्रेणी निवडा", "d.amount": "रक्कम",
+    "d.add": "जोडा", "d.addMore": "जोडा आणि अजून एक", "d.finish": "झाले — माझा प्लॅन दाखवा",
+    "d.cancel": "रद्द", "d.customName": "श्रेणीचे नाव",
+    "d.bar": "तुमचे पैसे कुठे जातात", "d.barHint": "पगारातील वाटा, श्रेणीनुसार",
+    "d.compare": "पगार vs खर्च", "d.plan": "तुमचा प्लॅन", "d.income": "उत्पन्न",
+    "d.spending": "खर्च", "d.savingsWord": "बचत",
+    "d.loans": "कर्ज आणि EMI", "d.addLoan": "कर्ज / EMI जोडा", "d.loanPick": "कर्जाचा प्रकार निवडा",
+    "d.emi": "मासिक EMI", "d.months": "एकूण महिने", "d.paid": "किती महिने दिले",
+    "d.intRate": "वार्षिक व्याज % (ऐच्छिक)", "d.payable": "एकूण द्यावे लागेल",
+    "d.monthsLeft": "महिने शिल्लक", "d.emiShare": "पगारातील EMI वाटा",
+    "d.totalEmi": "एकूण EMI", "d.noLoan": "कर्ज जोडले नाही.", "d.principal": "कर्ज रक्कम (अंदाजे)",
+    "d.interest": "व्याज (अंदाजे)",
+    "d.ai": "AI पैसा कोच", "d.aiHint": "मोफत AI तुमचा प्लॅन पाहून बचतीचे मार्ग सांगते.",
+    "d.aiAsk": "माझा सल्ला घ्या", "d.aiThinking": "विचार करत आहे…", "d.aiLocal": "ऑफलाइन सल्ला",
+    "d.aiFail": "AI उपलब्ध नाही — ऑफलाइन सल्ला दाखवत आहोत.",
+    "d.language": "भाषा", "d.currency": "चलन", "d.search": "शोधा…",
+    "d.restart": "पुन्हा सुरू", "d.delete": "काढा", "d.edit": "बदला",
+    "d.empty": "अजून श्रेणी नाहीत — “श्रेणी जोडा” दाबा.",
+    "d.goal": "किमान इतकी बचत करण्याचे लक्ष्य ठेवा", "d.perMonth": "प्रति महिना", "d.monthShort": "महि",
+    "d.verdictOk": "तुमचा प्लॅन पगारात बसतो.", "d.verdictTight": "प्लॅन तंग आहे — अचानक खर्चाला वाव कमी.",
+    "d.verdictOver": "तुम्ही कमाईपेक्षा जास्त खर्च करत आहात.",
+    "d.saved": "सेव्ह झाले", "d.removed": "काढले", "d.added": "जोडले",
+    "tip.good": "तुमचा बचत दर चांगला आहे — असेच चालू ठेवा.",
+    "tip.saveLow": "पगाराच्या किमान 20% बचत करण्याचा प्रयत्न करा.",
+    "tip.rent": "घर/भाडे पगाराच्या 30% पेक्षा जास्त आहे. स्वस्त घर किंवा रूममेट खूप वाचवेल.",
+    "tip.food": "खाणे व किराणा पगाराच्या 25% पेक्षा जास्त आहे. घरचे जेवण सर्वात जास्त वाचवते.",
+    "tip.ent": "मनोरंजन 10% पेक्षा जास्त आहे. ठरवलेली मासिक मर्यादा पैसे वाचवेल.",
+    "tip.shop": "खरेदी जास्त आहे. नको असलेल्या खरेदीपूर्वी 48 तास थांबा.",
+    "tip.emi": "EMI पगाराच्या 40% पेक्षा जास्त — धोकादायक. सर्वात महाग कर्ज आधी फेडा.",
+    "tip.emg": "मोठ्या गुंतवणुकीपूर्वी 6 महिन्यांच्या खर्चाचा इमर्जन्सी फंड बनवा.",
+    "tip.invest": "बचत पगाराच्या दिवशीच इंडेक्स फंड किंवा RD मध्ये टाका.",
+    "cat.grocery": "किराणा", "cat.food": "खाणे", "cat.housing": "घरभाडे",
+    "cat.transport": "प्रवास", "cat.bills": "बिले", "cat.shopping": "खरेदी",
+    "cat.health": "आरोग्य", "cat.education": "शिक्षण", "cat.entertainment": "मनोरंजन",
+    "cat.invest": "बचत व गुंतवणूक", "cat.other": "इतर",
+    "loan.home": "होम लोन", "loan.car": "कार लोन", "loan.personal": "वैयक्तिक कर्ज",
+    "loan.edu": "शिक्षण कर्ज", "loan.card": "क्रेडिट कार्ड EMI", "loan.other": "इतर कर्ज",
+  },
+
+  gu: {
+    tag: "પગારનું પ્લાનિંગ કરો, બચત વધારો",
+    "ob.title": "ચાલો શરૂ કરીએ", "ob.sub": "બે નાની વાતો, પછી તમારા આંકડા.",
+    "ob.name": "તમારું નામ", "ob.namePh": "દા.ત. રિયા", "ob.age": "તમારી ઉંમર", "ob.next": "આગળ",
+    "ob.income": "તમારો માસિક પગાર", "ob.incomeSub": "કર પછી હાથમાં આવતો પગાર.",
+    "ob.start": "બજેટ શરૂ કરો", "ob.back": "પાછળ",
+    "d.hello": "નમસ્તે", "d.years": "વર્ષ", "d.salary": "માસિક પગાર",
+    "d.expenses": "કુલ ખર્ચ", "d.savings": "તમે બચાવી શકો છો", "d.rate": "બચત દર",
+    "d.addCat": "શ્રેણી ઉમેરો", "d.pick": "શ્રેણી પસંદ કરો", "d.amount": "રકમ",
+    "d.add": "ઉમેરો", "d.addMore": "ઉમેરો અને બીજી", "d.finish": "થઈ ગયું — મારો પ્લાન બતાવો",
+    "d.cancel": "રદ", "d.customName": "શ્રેણીનું નામ",
+    "d.bar": "તમારા પૈસા ક્યાં જાય છે", "d.barHint": "પગારનો હિસ્સો, શ્રેણી પ્રમાણે",
+    "d.compare": "પગાર vs ખર્ચ", "d.plan": "તમારો પ્લાન", "d.income": "આવક",
+    "d.spending": "ખર્ચ", "d.savingsWord": "બચત",
+    "d.loans": "લોન અને EMI", "d.addLoan": "લોન / EMI ઉમેરો", "d.loanPick": "લોનનો પ્રકાર પસંદ કરો",
+    "d.emi": "માસિક EMI", "d.months": "કુલ મહિના", "d.paid": "કેટલા મહિના ચૂકવ્યા",
+    "d.intRate": "વાર્ષિક વ્યાજ % (વૈકલ્પિક)", "d.payable": "કુલ ચૂકવવાનું",
+    "d.monthsLeft": "મહિના બાકી", "d.emiShare": "પગારનો EMI હિસ્સો",
+    "d.totalEmi": "કુલ EMI", "d.noLoan": "કોઈ લોન ઉમેરી નથી.", "d.principal": "લોન રકમ (અંદાજે)",
+    "d.interest": "વ્યાજ (અંદાજે)",
+    "d.ai": "AI પૈસા કોચ", "d.aiHint": "મફત AI તમારો પ્લાન જોઈને બચતના રસ્તા કહે છે.",
+    "d.aiAsk": "મારી સલાહ લો", "d.aiThinking": "વિચારે છે…", "d.aiLocal": "ઓફલાઇન સલાહ",
+    "d.aiFail": "AI સુધી ન પહોંચાયું — ઓફલાઇન સલાહ બતાવી રહ્યા છીએ.",
+    "d.language": "ભાષા", "d.currency": "ચલણ", "d.search": "શોધો…",
+    "d.restart": "ફરી શરૂ", "d.delete": "કાઢો", "d.edit": "બદલો",
+    "d.empty": "હજી કોઈ શ્રેણી નથી — “શ્રેણી ઉમેરો” દબાવો.",
+    "d.goal": "ઓછામાં ઓછું આટલું બચાવવાનું લક્ષ્ય રાખો", "d.perMonth": "દર મહિને", "d.monthShort": "મહિ",
+    "d.verdictOk": "તમારો પ્લાન પગારમાં ફિટ છે.", "d.verdictTight": "પ્લાન તંગ છે — અચાનક ખર્ચની જગ્યા ઓછી.",
+    "d.verdictOver": "તમે કમાણી કરતાં વધુ ખર્ચ કરો છો.",
+    "d.saved": "સેવ થયું", "d.removed": "કાઢી નાખ્યું", "d.added": "ઉમેરાયું",
+    "tip.good": "તમારો બચત દર સારો છે — આમ જ ચાલુ રાખો.",
+    "tip.saveLow": "પગારના ઓછામાં ઓછા 20% બચાવવાનો પ્રયત્ન કરો.",
+    "tip.rent": "ઘર/ભાડું પગારના 30% થી વધુ છે. સસ્તું ઘર કે રૂમમેટ ઘણું બચાવશે.",
+    "tip.food": "ખાવાનું અને કરિયાણું પગારના 25% થી વધુ છે. ઘરનું જમવાનું સૌથી વધુ બચાવે.",
+    "tip.ent": "મનોરંજન 10% થી વધુ છે. નિશ્ચિત માસિક મર્યાદા પૈસા બચાવશે.",
+    "tip.shop": "ખરીદી વધુ છે. બિનજરૂરી ખરીદી પહેલાં 48 કલાક રાહ જુઓ.",
+    "tip.emi": "EMI પગારના 40% થી વધુ — જોખમી. સૌથી મોંઘી લોન પહેલાં ચૂકવો.",
+    "tip.emg": "મોટા રોકાણ પહેલાં 6 મહિનાના ખર્ચનું ઇમરજન્સી ફંડ બનાવો.",
+    "tip.invest": "બચત પગારના દિવસે જ ઇન્ડેક્સ ફંડ કે RD માં નાખો.",
+    "cat.grocery": "કરિયાણું", "cat.food": "ખાવાનું", "cat.housing": "ઘરભાડું",
+    "cat.transport": "મુસાફરી", "cat.bills": "બિલ", "cat.shopping": "ખરીદી",
+    "cat.health": "આરોગ્ય", "cat.education": "શિક્ષણ", "cat.entertainment": "મનોરંજન",
+    "cat.invest": "બચત અને રોકાણ", "cat.other": "અન્ય",
+    "loan.home": "હોમ લોન", "loan.car": "કાર લોન", "loan.personal": "પર્સનલ લોન",
+    "loan.edu": "એજ્યુકેશન લોન", "loan.card": "ક્રેડિટ કાર્ડ EMI", "loan.other": "અન્ય લોન",
+  },
+
+  kn: {
+    tag: "ಸಂಬಳ ಯೋಜಿಸಿ, ಉಳಿತಾಯ ಬೆಳೆಸಿ",
+    "ob.title": "ಪ್ರಾರಂಭಿಸೋಣ", "ob.sub": "ಎರಡು ಸಣ್ಣ ವಿಷಯ, ನಂತರ ನಿಮ್ಮ ಲೆಕ್ಕ.",
+    "ob.name": "ನಿಮ್ಮ ಹೆಸರು", "ob.namePh": "ಉದಾ. ರಿಯಾ", "ob.age": "ನಿಮ್ಮ ವಯಸ್ಸು", "ob.next": "ಮುಂದೆ",
+    "ob.income": "ನಿಮ್ಮ ಮಾಸಿಕ ಸಂಬಳ", "ob.incomeSub": "ತೆರಿಗೆ ನಂತರ ಕೈಗೆ ಬರುವ ಸಂಬಳ.",
+    "ob.start": "ಬಜೆಟ್ ಪ್ರಾರಂಭಿಸಿ", "ob.back": "ಹಿಂದೆ",
+    "d.hello": "ನಮಸ್ಕಾರ", "d.years": "ವರ್ಷ", "d.salary": "ಮಾಸಿಕ ಸಂಬಳ",
+    "d.expenses": "ಒಟ್ಟು ಖರ್ಚು", "d.savings": "ನೀವು ಉಳಿಸಬಹುದು", "d.rate": "ಉಳಿತಾಯ ದರ",
+    "d.addCat": "ವರ್ಗ ಸೇರಿಸಿ", "d.pick": "ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ", "d.amount": "ಮೊತ್ತ",
+    "d.add": "ಸೇರಿಸಿ", "d.addMore": "ಸೇರಿಸಿ ಮತ್ತೊಂದು", "d.finish": "ಮುಗಿಯಿತು — ನನ್ನ ಯೋಜನೆ ತೋರಿಸಿ",
+    "d.cancel": "ರದ್ದು", "d.customName": "ವರ್ಗದ ಹೆಸರು",
+    "d.bar": "ನಿಮ್ಮ ಹಣ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ", "d.barHint": "ಸಂಬಳದ ಪಾಲು, ವರ್ಗವಾರು",
+    "d.compare": "ಸಂಬಳ vs ಖರ್ಚು", "d.plan": "ನಿಮ್ಮ ಯೋಜನೆ", "d.income": "ಆದಾಯ",
+    "d.spending": "ಖರ್ಚು", "d.savingsWord": "ಉಳಿತಾಯ",
+    "d.loans": "ಸಾಲ ಮತ್ತು EMI", "d.addLoan": "ಸಾಲ / EMI ಸೇರಿಸಿ", "d.loanPick": "ಸಾಲದ ಪ್ರಕಾರ ಆಯ್ಕೆಮಾಡಿ",
+    "d.emi": "ಮಾಸಿಕ EMI", "d.months": "ಒಟ್ಟು ತಿಂಗಳು", "d.paid": "ಈಗಾಗಲೇ ಪಾವತಿಸಿದ ತಿಂಗಳು",
+    "d.intRate": "ವಾರ್ಷಿಕ ಬಡ್ಡಿ % (ಐಚ್ಛಿಕ)", "d.payable": "ಒಟ್ಟು ಪಾವತಿಸಬೇಕು",
+    "d.monthsLeft": "ತಿಂಗಳು ಉಳಿದಿದೆ", "d.emiShare": "ಸಂಬಳದಲ್ಲಿ EMI ಪಾಲು",
+    "d.totalEmi": "ಒಟ್ಟು EMI", "d.noLoan": "ಯಾವುದೇ ಸಾಲ ಸೇರಿಸಿಲ್ಲ.", "d.principal": "ಸಾಲದ ಮೊತ್ತ (ಅಂದಾಜು)",
+    "d.interest": "ಬಡ್ಡಿ (ಅಂದಾಜು)",
+    "d.ai": "AI ಹಣ ಕೋಚ್", "d.aiHint": "ಉಚಿತ AI ನಿಮ್ಮ ಯೋಜನೆ ನೋಡಿ ಉಳಿತಾಯ ಮಾರ್ಗ ತಿಳಿಸುತ್ತದೆ.",
+    "d.aiAsk": "ನನ್ನ ಸಲಹೆ ಪಡೆಯಿರಿ", "d.aiThinking": "ಯೋಚಿಸುತ್ತಿದೆ…", "d.aiLocal": "ಆಫ್‌ಲೈನ್ ಸಲಹೆ",
+    "d.aiFail": "AI ತಲುಪಲಾಗಿಲ್ಲ — ಆಫ್‌ಲೈನ್ ಸಲಹೆ ತೋರಿಸುತ್ತಿದ್ದೇವೆ.",
+    "d.language": "ಭಾಷೆ", "d.currency": "ಕರೆನ್ಸಿ", "d.search": "ಹುಡುಕಿ…",
+    "d.restart": "ಮತ್ತೆ ಪ್ರಾರಂಭ", "d.delete": "ತೆಗೆದುಹಾಕಿ", "d.edit": "ಬದಲಿಸಿ",
+    "d.empty": "ಇನ್ನೂ ವರ್ಗಗಳಿಲ್ಲ — “ವರ್ಗ ಸೇರಿಸಿ” ಒತ್ತಿ.",
+    "d.goal": "ಕನಿಷ್ಠ ಇಷ್ಟು ಉಳಿಸುವ ಗುರಿ ಇರಿಸಿ", "d.perMonth": "ಪ್ರತಿ ತಿಂಗಳು", "d.monthShort": "ತಿಂ",
+    "d.verdictOk": "ನಿಮ್ಮ ಯೋಜನೆ ಸಂಬಳಕ್ಕೆ ಹೊಂದುತ್ತದೆ.", "d.verdictTight": "ಯೋಜನೆ ಬಿಗಿಯಾಗಿದೆ — ಹಠಾತ್ ಖರ್ಚಿಗೆ ಜಾಗ ಕಡಿಮೆ.",
+    "d.verdictOver": "ಗಳಿಕೆಗಿಂತ ಹೆಚ್ಚು ಖರ್ಚು ಮಾಡುತ್ತಿದ್ದೀರಿ.",
+    "d.saved": "ಉಳಿಸಲಾಗಿದೆ", "d.removed": "ತೆಗೆದುಹಾಕಲಾಗಿದೆ", "d.added": "ಸೇರಿಸಲಾಗಿದೆ",
+    "tip.good": "ನಿಮ್ಮ ಉಳಿತಾಯ ದರ ಚೆನ್ನಾಗಿದೆ — ಹೀಗೇ ಮುಂದುವರಿಸಿ.",
+    "tip.saveLow": "ಸಂಬಳದ ಕನಿಷ್ಠ 20% ಉಳಿಸಲು ಪ್ರಯತ್ನಿಸಿ.",
+    "tip.rent": "ಮನೆ/ಬಾಡಿಗೆ ಸಂಬಳದ 30% ಮೀರಿದೆ. ಅಗ್ಗದ ಮನೆ ಅಥವಾ ರೂಮ್‌ಮೇಟ್ ಬಹಳ ಉಳಿಸುತ್ತದೆ.",
+    "tip.food": "ಆಹಾರ ಮತ್ತು ದಿನಸಿ ಸಂಬಳದ 25% ಮೀರಿದೆ. ಮನೆ ಅಡುಗೆ ಹೆಚ್ಚು ಉಳಿಸುತ್ತದೆ.",
+    "tip.ent": "ಮನರಂಜನೆ 10% ಮೀರಿದೆ. ನಿಗದಿತ ಮಾಸಿಕ ಮಿತಿ ಹಣ ಉಳಿಸುತ್ತದೆ.",
+    "tip.shop": "ಖರೀದಿ ಹೆಚ್ಚಿದೆ. ಅನಗತ್ಯ ಖರೀದಿಗೆ ಮೊದಲು 48 ಗಂಟೆ ಕಾಯಿರಿ.",
+    "tip.emi": "EMI ಸಂಬಳದ 40% ಮೀರಿದೆ — ಅಪಾಯ. ದುಬಾರಿ ಸಾಲ ಮೊದಲು ತೀರಿಸಿ.",
+    "tip.emg": "ದೊಡ್ಡ ಹೂಡಿಕೆಗೆ ಮೊದಲು 6 ತಿಂಗಳ ಖರ್ಚಿನ ತುರ್ತು ನಿಧಿ ಕಟ್ಟಿ.",
+    "tip.invest": "ಸಂಬಳದ ದಿನವೇ ಉಳಿತಾಯವನ್ನು ಇಂಡೆಕ್ಸ್ ಫಂಡ್ ಅಥವಾ RD ಗೆ ಹಾಕಿ.",
+    "cat.grocery": "ದಿನಸಿ", "cat.food": "ಆಹಾರ", "cat.housing": "ಮನೆ ಬಾಡಿಗೆ",
+    "cat.transport": "ಪ್ರಯಾಣ", "cat.bills": "ಬಿಲ್", "cat.shopping": "ಖರೀದಿ",
+    "cat.health": "ಆರೋಗ್ಯ", "cat.education": "ಶಿಕ್ಷಣ", "cat.entertainment": "ಮನರಂಜನೆ",
+    "cat.invest": "ಉಳಿತಾಯ ಮತ್ತು ಹೂಡಿಕೆ", "cat.other": "ಇತರೆ",
+    "loan.home": "ಹೋಮ್ ಲೋನ್", "loan.car": "ಕಾರ್ ಲೋನ್", "loan.personal": "ವೈಯಕ್ತಿಕ ಸಾಲ",
+    "loan.edu": "ಶಿಕ್ಷಣ ಸಾಲ", "loan.card": "ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ EMI", "loan.other": "ಇತರೆ ಸಾಲ",
+  },
+
+  ml: {
+    tag: "ശമ്പളം ആസൂത്രണം ചെയ്യൂ, സമ്പാദ്യം വളർത്തൂ",
+    "ob.title": "നമുക്ക് തുടങ്ങാം", "ob.sub": "രണ്ട് ചെറിയ കാര്യങ്ങൾ, പിന്നെ നിങ്ങളുടെ കണക്ക്.",
+    "ob.name": "നിങ്ങളുടെ പേര്", "ob.namePh": "ഉദാ. റിയ", "ob.age": "നിങ്ങളുടെ വയസ്സ്", "ob.next": "തുടരുക",
+    "ob.income": "നിങ്ങളുടെ മാസ ശമ്പളം", "ob.incomeSub": "നികുതിക്ക് ശേഷം കൈയിൽ കിട്ടുന്ന ശമ്പളം.",
+    "ob.start": "ബജറ്റ് തുടങ്ങുക", "ob.back": "പിന്നോട്ട്",
+    "d.hello": "നമസ്കാരം", "d.years": "വയസ്സ്", "d.salary": "മാസ ശമ്പളം",
+    "d.expenses": "ആകെ ചെലവ്", "d.savings": "നിങ്ങൾക്ക് സമ്പാദിക്കാം", "d.rate": "സമ്പാദ്യ നിരക്ക്",
+    "d.addCat": "വിഭാഗം ചേർക്കുക", "d.pick": "വിഭാഗം തിരഞ്ഞെടുക്കുക", "d.amount": "തുക",
+    "d.add": "ചേർക്കുക", "d.addMore": "ചേർത്ത് അടുത്തതും", "d.finish": "കഴിഞ്ഞു — പ്ലാൻ കാണിക്കുക",
+    "d.cancel": "റദ്ദാക്കുക", "d.customName": "വിഭാഗത്തിന്റെ പേര്",
+    "d.bar": "നിങ്ങളുടെ പണം എവിടെ പോകുന്നു", "d.barHint": "ശമ്പളത്തിലെ പങ്ക്, വിഭാഗം തിരിച്ച്",
+    "d.compare": "ശമ്പളം vs ചെലവ്", "d.plan": "നിങ്ങളുടെ പ്ലാൻ", "d.income": "വരുമാനം",
+    "d.spending": "ചെലവ്", "d.savingsWord": "സമ്പാദ്യം",
+    "d.loans": "വായ്പയും EMI-യും", "d.addLoan": "വായ്പ / EMI ചേർക്കുക", "d.loanPick": "വായ്പ തരം തിരഞ്ഞെടുക്കുക",
+    "d.emi": "മാസ EMI", "d.months": "ആകെ മാസങ്ങൾ", "d.paid": "ഇതിനകം അടച്ച മാസങ്ങൾ",
+    "d.intRate": "വാർഷിക പലിശ % (നിർബന്ധമല്ല)", "d.payable": "ആകെ അടയ്ക്കേണ്ടത്",
+    "d.monthsLeft": "മാസങ്ങൾ ബാക്കി", "d.emiShare": "ശമ്പളത്തിലെ EMI പങ്ക്",
+    "d.totalEmi": "ആകെ EMI", "d.noLoan": "വായ്പ ഒന്നും ചേർത്തിട്ടില്ല.", "d.principal": "വായ്പ തുക (ഏകദേശം)",
+    "d.interest": "പലിശ (ഏകദേശം)",
+    "d.ai": "AI പണ കോച്ച്", "d.aiHint": "സൗജന്യ AI നിങ്ങളുടെ പ്ലാൻ നോക്കി സമ്പാദ്യ വഴികൾ പറയും.",
+    "d.aiAsk": "എന്റെ ഉപദേശം വാങ്ങുക", "d.aiThinking": "ചിന്തിക്കുന്നു…", "d.aiLocal": "ഓഫ്‌ലൈൻ ഉപദേശം",
+    "d.aiFail": "AI ലഭ്യമല്ല — ഓഫ്‌ലൈൻ ഉപദേശം കാണിക്കുന്നു.",
+    "d.language": "ഭാഷ", "d.currency": "കറൻസി", "d.search": "തിരയുക…",
+    "d.restart": "വീണ്ടും തുടങ്ങുക", "d.delete": "നീക്കുക", "d.edit": "മാറ്റുക",
+    "d.empty": "ഇതുവരെ വിഭാഗങ്ങളില്ല — “വിഭാഗം ചേർക്കുക” അമർത്തുക.",
+    "d.goal": "കുറഞ്ഞത് ഇത്ര സമ്പാദിക്കാൻ ലക്ഷ്യമിടുക", "d.perMonth": "മാസം", "d.monthShort": "മാസം",
+    "d.verdictOk": "നിങ്ങളുടെ പ്ലാൻ ശമ്പളത്തിന് ഇണങ്ങുന്നു.", "d.verdictTight": "പ്ലാൻ മുറുകെയാണ് — അപ്രതീക്ഷിത ചെലവിന് ഇടം കുറവ്.",
+    "d.verdictOver": "വരുമാനത്തേക്കാൾ കൂടുതൽ ചെലവഴിക്കുന്നു.",
+    "d.saved": "സേവ് ചെയ്തു", "d.removed": "നീക്കി", "d.added": "ചേർത്തു",
+    "tip.good": "നിങ്ങളുടെ സമ്പാദ്യ നിരക്ക് നല്ലതാണ് — തുടരുക.",
+    "tip.saveLow": "ശമ്പളത്തിന്റെ കുറഞ്ഞത് 20% സമ്പാദിക്കാൻ ശ്രമിക്കുക.",
+    "tip.rent": "വീട്/വാടക ശമ്പളത്തിന്റെ 30% കടക്കുന്നു. വിലകുറഞ്ഞ വീടോ റൂമ്മേറ്റോ ഏറെ ലാഭിക്കും.",
+    "tip.food": "ഭക്ഷണവും പലചരക്കും ശമ്പളത്തിന്റെ 25% കടക്കുന്നു. വീട്ടിലെ പാചകം ഏറ്റവും ലാഭിക്കും.",
+    "tip.ent": "വിനോദം 10% കടക്കുന്നു. നിശ്ചിത മാസ പരിധി പണം ലാഭിക്കും.",
+    "tip.shop": "ഷോപ്പിംഗ് കൂടുതലാണ്. അനാവശ്യ വാങ്ങലിന് മുൻപ് 48 മണിക്കൂർ കാത്തിരിക്കുക.",
+    "tip.emi": "EMI ശമ്പളത്തിന്റെ 40% കടക്കുന്നു — അപകടം. ഏറ്റവും ചെലവേറിയ വായ്പ ആദ്യം തീർക്കുക.",
+    "tip.emg": "വലിയ നിക്ഷേപത്തിന് മുൻപ് 6 മാസത്തെ ചെലവിന്റെ അടിയന്തര ഫണ്ട് ഉണ്ടാക്കുക.",
+    "tip.invest": "ശമ്പള ദിവസം തന്നെ സമ്പാദ്യം ഇൻഡക്സ് ഫണ്ടിലോ RD-യിലോ ഇടുക.",
+    "cat.grocery": "പലചരക്ക്", "cat.food": "ഭക്ഷണം", "cat.housing": "വീട്/വാടക",
+    "cat.transport": "യാത്ര", "cat.bills": "ബിൽ", "cat.shopping": "ഷോപ്പിംഗ്",
+    "cat.health": "ആരോഗ്യം", "cat.education": "വിദ്യാഭ്യാസം", "cat.entertainment": "വിനോദം",
+    "cat.invest": "സമ്പാദ്യവും നിക്ഷേപവും", "cat.other": "മറ്റുള്ളവ",
+    "loan.home": "ഹോം ലോൺ", "loan.car": "കാർ ലോൺ", "loan.personal": "വ്യക്തിഗത വായ്പ",
+    "loan.edu": "വിദ്യാഭ്യാസ വായ്പ", "loan.card": "ക്രെഡിറ്റ് കാർഡ് EMI", "loan.other": "മറ്റ് വായ്പ",
+  },
+
+  pa: {
+    tag: "ਤਨਖਾਹ ਦੀ ਯੋਜਨਾ ਬਣਾਓ, ਬੱਚਤ ਵਧਾਓ",
+    "ob.title": "ਚੱਲੋ ਸ਼ੁਰੂ ਕਰੀਏ", "ob.sub": "ਦੋ ਛੋਟੀਆਂ ਗੱਲਾਂ, ਫਿਰ ਤੁਹਾਡੇ ਅੰਕੜੇ।",
+    "ob.name": "ਤੁਹਾਡਾ ਨਾਮ", "ob.namePh": "ਜਿਵੇਂ ਰੀਆ", "ob.age": "ਤੁਹਾਡੀ ਉਮਰ", "ob.next": "ਅੱਗੇ",
+    "ob.income": "ਤੁਹਾਡੀ ਮਹੀਨਾਵਾਰ ਤਨਖਾਹ", "ob.incomeSub": "ਟੈਕਸ ਤੋਂ ਬਾਅਦ ਹੱਥ ਆਉਣ ਵਾਲੀ ਤਨਖਾਹ।",
+    "ob.start": "ਬਜਟ ਸ਼ੁਰੂ ਕਰੋ", "ob.back": "ਪਿੱਛੇ",
+    "d.hello": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "d.years": "ਸਾਲ", "d.salary": "ਮਹੀਨਾਵਾਰ ਤਨਖਾਹ",
+    "d.expenses": "ਕੁੱਲ ਖਰਚ", "d.savings": "ਤੁਸੀਂ ਬਚਾ ਸਕਦੇ ਹੋ", "d.rate": "ਬੱਚਤ ਦਰ",
+    "d.addCat": "ਸ਼੍ਰੇਣੀ ਜੋੜੋ", "d.pick": "ਸ਼੍ਰੇਣੀ ਚੁਣੋ", "d.amount": "ਰਕਮ",
+    "d.add": "ਜੋੜੋ", "d.addMore": "ਜੋੜੋ ਤੇ ਹੋਰ ਇੱਕ", "d.finish": "ਹੋ ਗਿਆ — ਮੇਰਾ ਪਲਾਨ ਦਿਖਾਓ",
+    "d.cancel": "ਰੱਦ", "d.customName": "ਸ਼੍ਰੇਣੀ ਦਾ ਨਾਮ",
+    "d.bar": "ਤੁਹਾਡਾ ਪੈਸਾ ਕਿੱਥੇ ਜਾਂਦਾ ਹੈ", "d.barHint": "ਤਨਖਾਹ ਦਾ ਹਿੱਸਾ, ਸ਼੍ਰੇਣੀ ਅਨੁਸਾਰ",
+    "d.compare": "ਤਨਖਾਹ vs ਖਰਚ", "d.plan": "ਤੁਹਾਡਾ ਪਲਾਨ", "d.income": "ਆਮਦਨ",
+    "d.spending": "ਖਰਚ", "d.savingsWord": "ਬੱਚਤ",
+    "d.loans": "ਕਰਜ਼ੇ ਅਤੇ EMI", "d.addLoan": "ਕਰਜ਼ਾ / EMI ਜੋੜੋ", "d.loanPick": "ਕਰਜ਼ੇ ਦੀ ਕਿਸਮ ਚੁਣੋ",
+    "d.emi": "ਮਹੀਨਾਵਾਰ EMI", "d.months": "ਕੁੱਲ ਮਹੀਨੇ", "d.paid": "ਕਿੰਨੇ ਮਹੀਨੇ ਦੇ ਦਿੱਤੇ",
+    "d.intRate": "ਸਾਲਾਨਾ ਵਿਆਜ % (ਚੋਣਵਾਂ)", "d.payable": "ਕੁੱਲ ਦੇਣਾ ਪਵੇਗਾ",
+    "d.monthsLeft": "ਮਹੀਨੇ ਬਾਕੀ", "d.emiShare": "ਤਨਖਾਹ ਦਾ EMI ਹਿੱਸਾ",
+    "d.totalEmi": "ਕੁੱਲ EMI", "d.noLoan": "ਕੋਈ ਕਰਜ਼ਾ ਨਹੀਂ ਜੋੜਿਆ।", "d.principal": "ਕਰਜ਼ਾ ਰਕਮ (ਲਗਭਗ)",
+    "d.interest": "ਵਿਆਜ (ਲਗਭਗ)",
+    "d.ai": "AI ਪੈਸਾ ਕੋਚ", "d.aiHint": "ਮੁਫ਼ਤ AI ਤੁਹਾਡਾ ਪਲਾਨ ਵੇਖ ਕੇ ਬੱਚਤ ਦੇ ਤਰੀਕੇ ਦੱਸਦਾ ਹੈ।",
+    "d.aiAsk": "ਮੇਰੀ ਸਲਾਹ ਲਓ", "d.aiThinking": "ਸੋਚ ਰਿਹਾ ਹੈ…", "d.aiLocal": "ਆਫ਼ਲਾਈਨ ਸਲਾਹ",
+    "d.aiFail": "AI ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋਇਆ — ਆਫ਼ਲਾਈਨ ਸਲਾਹ ਦਿਖਾ ਰਹੇ ਹਾਂ।",
+    "d.language": "ਭਾਸ਼ਾ", "d.currency": "ਕਰੰਸੀ", "d.search": "ਖੋਜੋ…",
+    "d.restart": "ਦੁਬਾਰਾ ਸ਼ੁਰੂ", "d.delete": "ਹਟਾਓ", "d.edit": "ਬਦਲੋ",
+    "d.empty": "ਹਾਲੇ ਕੋਈ ਸ਼੍ਰੇਣੀ ਨਹੀਂ — “ਸ਼੍ਰੇਣੀ ਜੋੜੋ” ਦਬਾਓ।",
+    "d.goal": "ਘੱਟੋ-ਘੱਟ ਇੰਨੀ ਬੱਚਤ ਦਾ ਟੀਚਾ ਰੱਖੋ", "d.perMonth": "ਪ੍ਰਤੀ ਮਹੀਨਾ", "d.monthShort": "ਮਹੀਨਾ",
+    "d.verdictOk": "ਤੁਹਾਡਾ ਪਲਾਨ ਤਨਖਾਹ ਵਿੱਚ ਫਿੱਟ ਹੈ।", "d.verdictTight": "ਪਲਾਨ ਤੰਗ ਹੈ — ਅਚਾਨਕ ਖਰਚ ਦੀ ਥਾਂ ਘੱਟ।",
+    "d.verdictOver": "ਤੁਸੀਂ ਕਮਾਈ ਤੋਂ ਵੱਧ ਖਰਚ ਕਰ ਰਹੇ ਹੋ।",
+    "d.saved": "ਸੇਵ ਹੋ ਗਿਆ", "d.removed": "ਹਟਾ ਦਿੱਤਾ", "d.added": "ਜੋੜ ਦਿੱਤਾ",
+    "tip.good": "ਤੁਹਾਡੀ ਬੱਚਤ ਦਰ ਚੰਗੀ ਹੈ — ਇਸੇ ਤਰ੍ਹਾਂ ਚਲਾਓ।",
+    "tip.saveLow": "ਤਨਖਾਹ ਦਾ ਘੱਟੋ-ਘੱਟ 20% ਬਚਾਉਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "tip.rent": "ਕਿਰਾਇਆ ਤਨਖਾਹ ਦੇ 30% ਤੋਂ ਵੱਧ ਹੈ। ਸਸਤਾ ਘਰ ਜਾਂ ਰੂਮਮੇਟ ਬਹੁਤ ਬਚਾਏਗਾ।",
+    "tip.food": "ਖਾਣਾ ਤੇ ਕਰਿਆਨਾ ਤਨਖਾਹ ਦੇ 25% ਤੋਂ ਵੱਧ ਹੈ। ਘਰ ਦਾ ਖਾਣਾ ਸਭ ਤੋਂ ਵੱਧ ਬਚਾਉਂਦਾ ਹੈ।",
+    "tip.ent": "ਮਨੋਰੰਜਨ 10% ਤੋਂ ਵੱਧ ਹੈ। ਪੱਕੀ ਮਹੀਨਾਵਾਰ ਹੱਦ ਪੈਸੇ ਬਚਾਏਗੀ।",
+    "tip.shop": "ਖਰੀਦਾਰੀ ਵੱਧ ਹੈ। ਗੈਰ-ਜ਼ਰੂਰੀ ਖਰੀਦ ਤੋਂ ਪਹਿਲਾਂ 48 ਘੰਟੇ ਰੁਕੋ।",
+    "tip.emi": "EMI ਤਨਖਾਹ ਦੇ 40% ਤੋਂ ਵੱਧ — ਖਤਰਨਾਕ। ਸਭ ਤੋਂ ਮਹਿੰਗਾ ਕਰਜ਼ਾ ਪਹਿਲਾਂ ਚੁਕਾਓ।",
+    "tip.emg": "ਵੱਡੇ ਨਿਵੇਸ਼ ਤੋਂ ਪਹਿਲਾਂ 6 ਮਹੀਨੇ ਦੇ ਖਰਚ ਦਾ ਐਮਰਜੈਂਸੀ ਫੰਡ ਬਣਾਓ।",
+    "tip.invest": "ਬੱਚਤ ਤਨਖਾਹ ਵਾਲੇ ਦਿਨ ਹੀ ਇੰਡੈਕਸ ਫੰਡ ਜਾਂ RD ਵਿੱਚ ਪਾਓ।",
+    "cat.grocery": "ਕਰਿਆਨਾ", "cat.food": "ਖਾਣਾ", "cat.housing": "ਕਿਰਾਇਆ / ਘਰ",
+    "cat.transport": "ਸਫ਼ਰ", "cat.bills": "ਬਿੱਲ", "cat.shopping": "ਖਰੀਦਾਰੀ",
+    "cat.health": "ਸਿਹਤ", "cat.education": "ਪੜ੍ਹਾਈ", "cat.entertainment": "ਮਨੋਰੰਜਨ",
+    "cat.invest": "ਬੱਚਤ ਤੇ ਨਿਵੇਸ਼", "cat.other": "ਹੋਰ",
+    "loan.home": "ਹੋਮ ਲੋਨ", "loan.car": "ਕਾਰ ਲੋਨ", "loan.personal": "ਪਰਸਨਲ ਲੋਨ",
+    "loan.edu": "ਐਜੂਕੇਸ਼ਨ ਲੋਨ", "loan.card": "ਕ੍ਰੈਡਿਟ ਕਾਰਡ EMI", "loan.other": "ਹੋਰ ਕਰਜ਼ਾ",
+  },
+
+  ur: {
+    tag: "تنخواہ کی منصوبہ بندی کریں، بچت بنائیں",
+    "ob.title": "آئیے شروع کریں", "ob.sub": "دو چھوٹی باتیں، پھر آپ کے اعداد۔",
+    "ob.name": "آپ کا نام", "ob.namePh": "مثلاً ریحانہ", "ob.age": "آپ کی عمر", "ob.next": "آگے",
+    "ob.income": "آپ کی ماہانہ تنخواہ", "ob.incomeSub": "ٹیکس کے بعد ہاتھ میں آنے والی تنخواہ۔",
+    "ob.start": "بجٹ شروع کریں", "ob.back": "واپس",
+    "d.hello": "السلام علیکم", "d.years": "سال", "d.salary": "ماہانہ تنخواہ",
+    "d.expenses": "کل خرچ", "d.savings": "آپ بچا سکتے ہیں", "d.rate": "بچت کی شرح",
+    "d.addCat": "زمرہ شامل کریں", "d.pick": "زمرہ منتخب کریں", "d.amount": "رقم",
+    "d.add": "شامل کریں", "d.addMore": "شامل کریں اور اگلا", "d.finish": "ہو گیا — میرا منصوبہ دکھائیں",
+    "d.cancel": "منسوخ", "d.customName": "زمرے کا نام",
+    "d.bar": "آپ کا پیسہ کہاں جاتا ہے", "d.barHint": "تنخواہ کا حصہ، زمرے کے حساب سے",
+    "d.compare": "تنخواہ بمقابلہ خرچ", "d.plan": "آپ کا منصوبہ", "d.income": "آمدنی",
+    "d.spending": "خرچ", "d.savingsWord": "بچت",
+    "d.loans": "قرضے اور EMI", "d.addLoan": "قرض / EMI شامل کریں", "d.loanPick": "قرض کی قسم منتخب کریں",
+    "d.emi": "ماہانہ EMI", "d.months": "کل مہینے", "d.paid": "کتنے مہینے دے دیے",
+    "d.intRate": "سالانہ سود % (اختیاری)", "d.payable": "کل دینا ہوگا",
+    "d.monthsLeft": "مہینے باقی", "d.emiShare": "تنخواہ کا EMI حصہ",
+    "d.totalEmi": "کل EMI", "d.noLoan": "کوئی قرض شامل نہیں۔", "d.principal": "قرض کی رقم (تقریباً)",
+    "d.interest": "سود (تقریباً)",
+    "d.ai": "AI پیسہ کوچ", "d.aiHint": "مفت AI آپ کا منصوبہ دیکھ کر بچت کے طریقے بتاتا ہے۔",
+    "d.aiAsk": "میرا مشورہ لیں", "d.aiThinking": "سوچ رہا ہے…", "d.aiLocal": "آف لائن مشورہ",
+    "d.aiFail": "AI تک رسائی نہیں — آف لائن مشورہ دکھا رہے ہیں۔",
+    "d.language": "زبان", "d.currency": "کرنسی", "d.search": "تلاش کریں…",
+    "d.restart": "دوبارہ شروع", "d.delete": "حذف", "d.edit": "تبدیل",
+    "d.empty": "ابھی کوئی زمرہ نہیں — “زمرہ شامل کریں” دبائیں۔",
+    "d.goal": "کم از کم اتنی بچت کا ہدف رکھیں", "d.perMonth": "فی ماہ", "d.monthShort": "ماہ",
+    "d.verdictOk": "آپ کا منصوبہ تنخواہ میں فٹ ہے۔", "d.verdictTight": "منصوبہ تنگ ہے — اچانک خرچ کی گنجائش کم ہے۔",
+    "d.verdictOver": "آپ آمدنی سے زیادہ خرچ کر رہے ہیں۔",
+    "d.saved": "محفوظ ہو گیا", "d.removed": "حذف ہو گیا", "d.added": "شامل ہو گیا",
+    "tip.good": "آپ کی بچت کی شرح اچھی ہے — ایسے ہی جاری رکھیں۔",
+    "tip.saveLow": "تنخواہ کا کم از کم 20% بچانے کی کوشش کریں۔",
+    "tip.rent": "کرایہ تنخواہ کے 30% سے زیادہ ہے۔ سستا گھر یا روم میٹ بہت بچائے گا۔",
+    "tip.food": "کھانا اور راشن تنخواہ کے 25% سے زیادہ ہے۔ گھر کا کھانا سب سے زیادہ بچاتا ہے۔",
+    "tip.ent": "تفریح 10% سے زیادہ ہے۔ مقررہ ماہانہ حد پیسے بچائے گی۔",
+    "tip.shop": "خریداری زیادہ ہے۔ غیر ضروری خریداری سے پہلے 48 گھنٹے رکیں۔",
+    "tip.emi": "EMI تنخواہ کے 40% سے زیادہ ہیں — خطرناک۔ سب سے مہنگا قرض پہلے ادا کریں۔",
+    "tip.emg": "بڑی سرمایہ کاری سے پہلے 6 ماہ کے خرچ کا ایمرجنسی فنڈ بنائیں۔",
+    "tip.invest": "بچت تنخواہ والے دن ہی انڈیکس فنڈ یا RD میں ڈالیں۔",
+    "cat.grocery": "راشن", "cat.food": "کھانا", "cat.housing": "کرایہ / گھر",
+    "cat.transport": "سفر", "cat.bills": "بل", "cat.shopping": "خریداری",
+    "cat.health": "صحت", "cat.education": "تعلیم", "cat.entertainment": "تفریح",
+    "cat.invest": "بچت و سرمایہ کاری", "cat.other": "دیگر",
+    "loan.home": "ہوم لون", "loan.car": "کار لون", "loan.personal": "پرسنل لون",
+    "loan.edu": "ایجوکیشن لون", "loan.card": "کریڈٹ کارڈ EMI", "loan.other": "دیگر قرض",
+  },
+};
+</script>
+<script>/* Bachat Setu — strings (part 2: world languages) */
+Object.assign(window.BS_DICT, {
+  es: {
+    tag: "Planifica tu sueldo, haz crecer tus ahorros",
+    "ob.title": "Vamos a configurarte", "ob.sub": "Dos cosas rápidas y tus números.",
+    "ob.name": "Tu nombre", "ob.namePh": "p. ej. Riya", "ob.age": "Tu edad", "ob.next": "Continuar",
+    "ob.income": "Tu sueldo mensual", "ob.incomeSub": "Sueldo neto, después de impuestos.",
+    "ob.start": "Empezar", "ob.back": "Atrás",
+    "d.hello": "Hola", "d.years": "años", "d.salary": "Sueldo mensual",
+    "d.expenses": "Gasto total", "d.savings": "Puedes ahorrar", "d.rate": "Tasa de ahorro",
+    "d.addCat": "Añadir categoría", "d.pick": "Elige una categoría", "d.amount": "Importe",
+    "d.add": "Añadir", "d.addMore": "Añadir y otra", "d.finish": "Listo — ver mi plan",
+    "d.cancel": "Cancelar", "d.customName": "Nombre de la categoría",
+    "d.bar": "A dónde va tu dinero", "d.barHint": "Parte de tu sueldo, por categoría",
+    "d.compare": "Sueldo vs gasto", "d.plan": "Tu plan", "d.income": "Ingreso",
+    "d.spending": "Gasto", "d.savingsWord": "Ahorro",
+    "d.loans": "Préstamos y EMI", "d.addLoan": "Añadir préstamo / EMI", "d.loanPick": "Elige tipo de préstamo",
+    "d.emi": "EMI mensual", "d.months": "Total de meses", "d.paid": "Meses ya pagados",
+    "d.intRate": "Interés % anual (opcional)", "d.payable": "Total a pagar",
+    "d.monthsLeft": "meses restantes", "d.emiShare": "del sueldo va a EMI",
+    "d.totalEmi": "EMI total", "d.noLoan": "Sin préstamos.", "d.principal": "Importe del préstamo (aprox.)",
+    "d.interest": "Interés (aprox.)",
+    "d.ai": "Entrenador de dinero IA", "d.aiHint": "Una IA gratis revisa tu plan y sugiere cómo ahorrar más.",
+    "d.aiAsk": "Quiero mi consejo", "d.aiThinking": "Pensando…", "d.aiLocal": "Consejo sin conexión",
+    "d.aiFail": "La IA no responde — mostrando consejo sin conexión.",
+    "d.language": "Idioma", "d.currency": "Moneda", "d.search": "Buscar…",
+    "d.restart": "Empezar de nuevo", "d.delete": "Borrar", "d.edit": "Editar",
+    "d.empty": "Aún no hay categorías — pulsa «Añadir categoría».",
+    "d.goal": "Intenta ahorrar al menos", "d.perMonth": "al mes", "d.monthShort": "mes",
+    "d.verdictOk": "Tu plan encaja con tu sueldo.", "d.verdictTight": "Tu plan está justo — poco margen para imprevistos.",
+    "d.verdictOver": "Gastas más de lo que ganas.",
+    "d.saved": "Guardado", "d.removed": "Eliminado", "d.added": "Añadido",
+    "tip.good": "Tu tasa de ahorro es sana, sigue así.",
+    "tip.saveLow": "Intenta guardar al menos el 20% de tu sueldo.",
+    "tip.rent": "La vivienda supera el 30% de tu sueldo. Un lugar más barato o compartir piso libera mucho.",
+    "tip.food": "Comida y súper pasan del 25%. Cocinar en casa y pedir menos ahorra más.",
+    "tip.ent": "El ocio pasa del 10%. Un tope mensual fijo libera dinero.",
+    "tip.shop": "Compras mucho. Aplica la regla de 48 horas antes de comprar algo no esencial.",
+    "tip.emi": "Los EMI superan el 40% de tu sueldo, es riesgoso. Paga primero el préstamo más caro.",
+    "tip.emg": "Crea un fondo de emergencia de 6 meses de gastos antes de invertir.",
+    "tip.invest": "Mueve tus ahorros a un fondo indexado el mismo día del sueldo.",
+    "cat.grocery": "Súper", "cat.food": "Comida", "cat.housing": "Vivienda",
+    "cat.transport": "Transporte", "cat.bills": "Facturas", "cat.shopping": "Compras",
+    "cat.health": "Salud", "cat.education": "Educación", "cat.entertainment": "Ocio",
+    "cat.invest": "Ahorro e inversión", "cat.other": "Otros",
+    "loan.home": "Hipoteca", "loan.car": "Préstamo coche", "loan.personal": "Préstamo personal",
+    "loan.edu": "Préstamo estudios", "loan.card": "EMI tarjeta", "loan.other": "Otro préstamo",
+  },
+  fr: {
+    tag: "Planifiez votre salaire, faites grandir votre épargne",
+    "ob.title": "Configurons votre espace", "ob.sub": "Deux infos rapides, puis vos chiffres.",
+    "ob.name": "Votre nom", "ob.namePh": "ex. Riya", "ob.age": "Votre âge", "ob.next": "Continuer",
+    "ob.income": "Votre salaire mensuel", "ob.incomeSub": "Salaire net, après impôts.",
+    "ob.start": "Commencer", "ob.back": "Retour",
+    "d.hello": "Bonjour", "d.years": "ans", "d.salary": "Salaire mensuel",
+    "d.expenses": "Dépenses totales", "d.savings": "Vous pouvez épargner", "d.rate": "Taux d'épargne",
+    "d.addCat": "Ajouter une catégorie", "d.pick": "Choisissez une catégorie", "d.amount": "Montant",
+    "d.add": "Ajouter", "d.addMore": "Ajouter et une autre", "d.finish": "Terminé — mon plan",
+    "d.cancel": "Annuler", "d.customName": "Nom de la catégorie",
+    "d.bar": "Où va votre argent", "d.barHint": "Part de votre salaire, par catégorie",
+    "d.compare": "Salaire vs dépenses", "d.plan": "Votre plan", "d.income": "Revenu",
+    "d.spending": "Dépenses", "d.savingsWord": "Épargne",
+    "d.loans": "Prêts et EMI", "d.addLoan": "Ajouter prêt / EMI", "d.loanPick": "Choisissez le type de prêt",
+    "d.emi": "EMI mensuelle", "d.months": "Nombre de mois", "d.paid": "Mois déjà payés",
+    "d.intRate": "Intérêt % par an (facultatif)", "d.payable": "Total à payer",
+    "d.monthsLeft": "mois restants", "d.emiShare": "du salaire en EMI",
+    "d.totalEmi": "EMI totale", "d.noLoan": "Aucun prêt ajouté.", "d.principal": "Montant du prêt (env.)",
+    "d.interest": "Intérêts (env.)",
+    "d.ai": "Coach argent IA", "d.aiHint": "Une IA gratuite analyse votre plan et suggère comment épargner plus.",
+    "d.aiAsk": "Obtenir mon conseil", "d.aiThinking": "Réflexion…", "d.aiLocal": "Conseil hors ligne",
+    "d.aiFail": "IA injoignable — conseil hors ligne affiché.",
+    "d.language": "Langue", "d.currency": "Devise", "d.search": "Rechercher…",
+    "d.restart": "Recommencer", "d.delete": "Supprimer", "d.edit": "Modifier",
+    "d.empty": "Aucune catégorie — touchez « Ajouter une catégorie ».",
+    "d.goal": "Visez au moins", "d.perMonth": "par mois", "d.monthShort": "mois",
+    "d.verdictOk": "Votre plan tient dans votre salaire.", "d.verdictTight": "Votre plan est serré — peu de marge pour les imprévus.",
+    "d.verdictOver": "Vous dépensez plus que vous ne gagnez.",
+    "d.saved": "Enregistré", "d.removed": "Supprimé", "d.added": "Ajouté",
+    "tip.good": "Votre taux d'épargne est sain, continuez.",
+    "tip.saveLow": "Essayez d'épargner au moins 20% de votre salaire.",
+    "tip.rent": "Le logement dépasse 30% du salaire. Un logement moins cher ou une colocation libère beaucoup.",
+    "tip.food": "Nourriture et courses dépassent 25%. Cuisiner et commander moins fait le plus d'économies.",
+    "tip.ent": "Les loisirs dépassent 10%. Un plafond mensuel libère de l'argent.",
+    "tip.shop": "Trop d'achats. Appliquez la règle des 48 heures avant un achat non essentiel.",
+    "tip.emi": "Les EMI dépassent 40% du salaire — risqué. Remboursez d'abord le prêt le plus cher.",
+    "tip.emg": "Créez un fonds d'urgence de 6 mois de dépenses avant d'investir.",
+    "tip.invest": "Placez votre épargne le jour de la paie, avant de dépenser.",
+    "cat.grocery": "Courses", "cat.food": "Nourriture", "cat.housing": "Logement",
+    "cat.transport": "Transport", "cat.bills": "Factures", "cat.shopping": "Achats",
+    "cat.health": "Santé", "cat.education": "Éducation", "cat.entertainment": "Loisirs",
+    "cat.invest": "Épargne et investissement", "cat.other": "Autre",
+    "loan.home": "Prêt immobilier", "loan.car": "Prêt auto", "loan.personal": "Prêt personnel",
+    "loan.edu": "Prêt étudiant", "loan.card": "EMI carte", "loan.other": "Autre prêt",
+  },
+  de: {
+    tag: "Gehalt planen, Ersparnisse aufbauen",
+    "ob.title": "Richten wir alles ein", "ob.sub": "Zwei kurze Dinge, dann deine Zahlen.",
+    "ob.name": "Dein Name", "ob.namePh": "z. B. Riya", "ob.age": "Dein Alter", "ob.next": "Weiter",
+    "ob.income": "Dein Monatsgehalt", "ob.incomeSub": "Netto, nach Steuern.",
+    "ob.start": "Loslegen", "ob.back": "Zurück",
+    "d.hello": "Hallo", "d.years": "Jahre", "d.salary": "Monatsgehalt",
+    "d.expenses": "Ausgaben gesamt", "d.savings": "Du kannst sparen", "d.rate": "Sparquote",
+    "d.addCat": "Kategorie hinzufügen", "d.pick": "Kategorie wählen", "d.amount": "Betrag",
+    "d.add": "Hinzufügen", "d.addMore": "Hinzufügen & nächste", "d.finish": "Fertig — mein Plan",
+    "d.cancel": "Abbrechen", "d.customName": "Name der Kategorie",
+    "d.bar": "Wohin dein Geld geht", "d.barHint": "Anteil am Gehalt, je Kategorie",
+    "d.compare": "Gehalt vs Ausgaben", "d.plan": "Dein Plan", "d.income": "Einkommen",
+    "d.spending": "Ausgaben", "d.savingsWord": "Ersparnisse",
+    "d.loans": "Kredite & EMI", "d.addLoan": "Kredit / EMI hinzufügen", "d.loanPick": "Kreditart wählen",
+    "d.emi": "Monatliche EMI", "d.months": "Monate gesamt", "d.paid": "Bereits gezahlte Monate",
+    "d.intRate": "Zins % pro Jahr (optional)", "d.payable": "Gesamt zu zahlen",
+    "d.monthsLeft": "Monate übrig", "d.emiShare": "des Gehalts für EMIs",
+    "d.totalEmi": "EMI gesamt", "d.noLoan": "Keine Kredite.", "d.principal": "Kreditsumme (ca.)",
+    "d.interest": "Zinsen (ca.)",
+    "d.ai": "KI-Geldcoach", "d.aiHint": "Eine kostenlose KI prüft deinen Plan und zeigt Sparwege.",
+    "d.aiAsk": "Rat holen", "d.aiThinking": "Denkt nach…", "d.aiLocal": "Offline-Rat",
+    "d.aiFail": "KI nicht erreichbar — Offline-Rat wird gezeigt.",
+    "d.language": "Sprache", "d.currency": "Währung", "d.search": "Suchen…",
+    "d.restart": "Neu starten", "d.delete": "Löschen", "d.edit": "Bearbeiten",
+    "d.empty": "Noch keine Kategorien — „Kategorie hinzufügen“ tippen.",
+    "d.goal": "Ziel: mindestens", "d.perMonth": "pro Monat", "d.monthShort": "Mon.",
+    "d.verdictOk": "Dein Plan passt zum Gehalt.", "d.verdictTight": "Dein Plan ist knapp — wenig Luft für Überraschungen.",
+    "d.verdictOver": "Du gibst mehr aus, als du verdienst.",
+    "d.saved": "Gespeichert", "d.removed": "Entfernt", "d.added": "Hinzugefügt",
+    "tip.good": "Deine Sparquote ist gesund — weiter so.",
+    "tip.saveLow": "Versuche mindestens 20% des Gehalts zu sparen.",
+    "tip.rent": "Wohnen kostet über 30% des Gehalts. Günstigere Wohnung oder WG schafft viel Luft.",
+    "tip.food": "Essen und Einkäufe über 25%. Selbst kochen und weniger bestellen spart am meisten.",
+    "tip.ent": "Freizeit über 10%. Ein festes Monatslimit schafft Geld.",
+    "tip.shop": "Viel Shopping. Nutze die 48-Stunden-Regel bei nicht nötigen Käufen.",
+    "tip.emi": "EMIs über 40% des Gehalts — riskant. Zahle den teuersten Kredit zuerst.",
+    "tip.emg": "Baue vor großen Investitionen einen Notgroschen von 6 Monatsausgaben auf.",
+    "tip.invest": "Lege Ersparnisse am Gehaltstag in einen Indexfonds, bevor du ausgibst.",
+    "cat.grocery": "Einkäufe", "cat.food": "Essen", "cat.housing": "Wohnen",
+    "cat.transport": "Transport", "cat.bills": "Rechnungen", "cat.shopping": "Shopping",
+    "cat.health": "Gesundheit", "cat.education": "Bildung", "cat.entertainment": "Freizeit",
+    "cat.invest": "Sparen & Anlegen", "cat.other": "Sonstiges",
+    "loan.home": "Immobilienkredit", "loan.car": "Autokredit", "loan.personal": "Privatkredit",
+    "loan.edu": "Bildungskredit", "loan.card": "Kreditkarten-EMI", "loan.other": "Anderer Kredit",
+  },
+  pt: {
+    tag: "Planeje o salário, aumente a poupança",
+    "ob.title": "Vamos configurar", "ob.sub": "Duas coisas rápidas e seus números.",
+    "ob.name": "Seu nome", "ob.namePh": "ex. Riya", "ob.age": "Sua idade", "ob.next": "Continuar",
+    "ob.income": "Seu salário mensal", "ob.incomeSub": "Salário líquido, após impostos.",
+    "ob.start": "Começar", "ob.back": "Voltar",
+    "d.hello": "Olá", "d.years": "anos", "d.salary": "Salário mensal",
+    "d.expenses": "Gasto total", "d.savings": "Você pode poupar", "d.rate": "Taxa de poupança",
+    "d.addCat": "Adicionar categoria", "d.pick": "Escolha uma categoria", "d.amount": "Valor",
+    "d.add": "Adicionar", "d.addMore": "Adicionar e outra", "d.finish": "Pronto — meu plano",
+    "d.cancel": "Cancelar", "d.customName": "Nome da categoria",
+    "d.bar": "Para onde vai seu dinheiro", "d.barHint": "Parte do salário, por categoria",
+    "d.compare": "Salário vs gastos", "d.plan": "Seu plano", "d.income": "Renda",
+    "d.spending": "Gastos", "d.savingsWord": "Poupança",
+    "d.loans": "Empréstimos e EMI", "d.addLoan": "Adicionar empréstimo / EMI", "d.loanPick": "Escolha o tipo",
+    "d.emi": "EMI mensal", "d.months": "Total de meses", "d.paid": "Meses já pagos",
+    "d.intRate": "Juros % ao ano (opcional)", "d.payable": "Total a pagar",
+    "d.monthsLeft": "meses restantes", "d.emiShare": "do salário vai para EMI",
+    "d.totalEmi": "EMI total", "d.noLoan": "Nenhum empréstimo.", "d.principal": "Valor do empréstimo (aprox.)",
+    "d.interest": "Juros (aprox.)",
+    "d.ai": "Treinador de dinheiro IA", "d.aiHint": "Uma IA grátis analisa seu plano e sugere como poupar mais.",
+    "d.aiAsk": "Quero meu conselho", "d.aiThinking": "Pensando…", "d.aiLocal": "Conselho offline",
+    "d.aiFail": "IA indisponível — mostrando conselho offline.",
+    "d.language": "Idioma", "d.currency": "Moeda", "d.search": "Buscar…",
+    "d.restart": "Recomeçar", "d.delete": "Excluir", "d.edit": "Editar",
+    "d.empty": "Sem categorias — toque em “Adicionar categoria”.",
+    "d.goal": "Tente poupar pelo menos", "d.perMonth": "por mês", "d.monthShort": "mês",
+    "d.verdictOk": "Seu plano cabe no salário.", "d.verdictTight": "Seu plano está apertado — pouca margem para imprevistos.",
+    "d.verdictOver": "Você gasta mais do que ganha.",
+    "d.saved": "Salvo", "d.removed": "Removido", "d.added": "Adicionado",
+    "tip.good": "Sua taxa de poupança é saudável, continue.",
+    "tip.saveLow": "Tente guardar pelo menos 20% do salário.",
+    "tip.rent": "Moradia passa de 30% do salário. Um lugar mais barato ou dividir ajuda muito.",
+    "tip.food": "Comida e mercado passam de 25%. Cozinhar em casa e pedir menos economiza mais.",
+    "tip.ent": "Lazer passa de 10%. Um limite mensal fixo libera dinheiro.",
+    "tip.shop": "Compras altas. Use a regra das 48 horas antes de comprar algo não essencial.",
+    "tip.emi": "EMIs passam de 40% do salário — é risco. Pague primeiro o empréstimo mais caro.",
+    "tip.emg": "Monte uma reserva de 6 meses de gastos antes de investir.",
+    "tip.invest": "Invista a poupança no dia do salário, antes de gastar.",
+    "cat.grocery": "Mercado", "cat.food": "Comida", "cat.housing": "Moradia",
+    "cat.transport": "Transporte", "cat.bills": "Contas", "cat.shopping": "Compras",
+    "cat.health": "Saúde", "cat.education": "Educação", "cat.entertainment": "Lazer",
+    "cat.invest": "Poupança e investimento", "cat.other": "Outros",
+    "loan.home": "Financiamento", "loan.car": "Carro", "loan.personal": "Pessoal",
+    "loan.edu": "Estudantil", "loan.card": "Cartão de crédito", "loan.other": "Outro",
+  },
+  it: {
+    tag: "Pianifica lo stipendio, fai crescere i risparmi",
+    "ob.title": "Configuriamo tutto", "ob.sub": "Due cose veloci, poi i tuoi numeri.",
+    "ob.name": "Il tuo nome", "ob.namePh": "es. Riya", "ob.age": "La tua età", "ob.next": "Continua",
+    "ob.income": "Il tuo stipendio mensile", "ob.incomeSub": "Stipendio netto, dopo le tasse.",
+    "ob.start": "Inizia", "ob.back": "Indietro",
+    "d.hello": "Ciao", "d.years": "anni", "d.salary": "Stipendio mensile",
+    "d.expenses": "Spese totali", "d.savings": "Puoi risparmiare", "d.rate": "Tasso di risparmio",
+    "d.addCat": "Aggiungi categoria", "d.pick": "Scegli una categoria", "d.amount": "Importo",
+    "d.add": "Aggiungi", "d.addMore": "Aggiungi e un'altra", "d.finish": "Fatto — il mio piano",
+    "d.cancel": "Annulla", "d.customName": "Nome della categoria",
+    "d.bar": "Dove vanno i tuoi soldi", "d.barHint": "Quota dello stipendio, per categoria",
+    "d.compare": "Stipendio vs spese", "d.plan": "Il tuo piano", "d.income": "Entrate",
+    "d.spending": "Spese", "d.savingsWord": "Risparmi",
+    "d.loans": "Prestiti ed EMI", "d.addLoan": "Aggiungi prestito / EMI", "d.loanPick": "Scegli il tipo",
+    "d.emi": "EMI mensile", "d.months": "Mesi totali", "d.paid": "Mesi già pagati",
+    "d.intRate": "Interesse % annuo (opzionale)", "d.payable": "Totale da pagare",
+    "d.monthsLeft": "mesi rimasti", "d.emiShare": "dello stipendio in EMI",
+    "d.totalEmi": "EMI totale", "d.noLoan": "Nessun prestito.", "d.principal": "Importo prestito (circa)",
+    "d.interest": "Interessi (circa)",
+    "d.ai": "Coach soldi IA", "d.aiHint": "Un'IA gratuita controlla il tuo piano e suggerisce come risparmiare.",
+    "d.aiAsk": "Voglio il consiglio", "d.aiThinking": "Sto pensando…", "d.aiLocal": "Consiglio offline",
+    "d.aiFail": "IA non raggiungibile — consiglio offline.",
+    "d.language": "Lingua", "d.currency": "Valuta", "d.search": "Cerca…",
+    "d.restart": "Ricomincia", "d.delete": "Elimina", "d.edit": "Modifica",
+    "d.empty": "Nessuna categoria — tocca “Aggiungi categoria”.",
+    "d.goal": "Prova a risparmiare almeno", "d.perMonth": "al mese", "d.monthShort": "mese",
+    "d.verdictOk": "Il tuo piano sta nello stipendio.", "d.verdictTight": "Il piano è stretto — poco spazio per gli imprevisti.",
+    "d.verdictOver": "Spendi più di quanto guadagni.",
+    "d.saved": "Salvato", "d.removed": "Rimosso", "d.added": "Aggiunto",
+    "tip.good": "Il tuo tasso di risparmio è sano, continua.",
+    "tip.saveLow": "Prova a mettere da parte almeno il 20% dello stipendio.",
+    "tip.rent": "La casa supera il 30% dello stipendio. Una soluzione più economica libera molto.",
+    "tip.food": "Cibo e spesa superano il 25%. Cucinare in casa fa risparmiare di più.",
+    "tip.ent": "Il tempo libero supera il 10%. Un tetto mensile libera soldi.",
+    "tip.shop": "Spese alte. Regola delle 48 ore prima di acquisti non essenziali.",
+    "tip.emi": "Le EMI superano il 40% — rischioso. Paga prima il prestito più caro.",
+    "tip.emg": "Crea un fondo di emergenza da 6 mesi di spese prima di investire.",
+    "tip.invest": "Sposta i risparmi in un fondo indicizzato il giorno dello stipendio.",
+    "cat.grocery": "Spesa", "cat.food": "Cibo", "cat.housing": "Casa",
+    "cat.transport": "Trasporti", "cat.bills": "Bollette", "cat.shopping": "Acquisti",
+    "cat.health": "Salute", "cat.education": "Istruzione", "cat.entertainment": "Tempo libero",
+    "cat.invest": "Risparmio e investimenti", "cat.other": "Altro",
+    "loan.home": "Mutuo", "loan.car": "Prestito auto", "loan.personal": "Prestito personale",
+    "loan.edu": "Prestito studio", "loan.card": "Carta di credito", "loan.other": "Altro prestito",
+  },
+  nl: {
+    tag: "Plan je salaris, bouw je spaargeld op",
+    "ob.title": "Even instellen", "ob.sub": "Twee korte dingen, dan je cijfers.",
+    "ob.name": "Je naam", "ob.namePh": "bv. Riya", "ob.age": "Je leeftijd", "ob.next": "Verder",
+    "ob.income": "Je maandsalaris", "ob.incomeSub": "Netto salaris na belasting.",
+    "ob.start": "Beginnen", "ob.back": "Terug",
+    "d.hello": "Hallo", "d.years": "jaar", "d.salary": "Maandsalaris",
+    "d.expenses": "Totale uitgaven", "d.savings": "Je kunt sparen", "d.rate": "Spaarquote",
+    "d.addCat": "Categorie toevoegen", "d.pick": "Kies een categorie", "d.amount": "Bedrag",
+    "d.add": "Toevoegen", "d.addMore": "Toevoegen en nog een", "d.finish": "Klaar — mijn plan",
+    "d.cancel": "Annuleren", "d.customName": "Naam van categorie",
+    "d.bar": "Waar je geld naartoe gaat", "d.barHint": "Deel van je salaris, per categorie",
+    "d.compare": "Salaris vs uitgaven", "d.plan": "Jouw plan", "d.income": "Inkomen",
+    "d.spending": "Uitgaven", "d.savingsWord": "Spaargeld",
+    "d.loans": "Leningen en EMI", "d.addLoan": "Lening / EMI toevoegen", "d.loanPick": "Kies een leningtype",
+    "d.emi": "Maandelijkse EMI", "d.months": "Totaal maanden", "d.paid": "Al betaalde maanden",
+    "d.intRate": "Rente % per jaar (optioneel)", "d.payable": "Totaal te betalen",
+    "d.monthsLeft": "maanden over", "d.emiShare": "van salaris naar EMI",
+    "d.totalEmi": "Totale EMI", "d.noLoan": "Geen leningen.", "d.principal": "Leningbedrag (schatting)",
+    "d.interest": "Rente (schatting)",
+    "d.ai": "AI-geldcoach", "d.aiHint": "Een gratis AI bekijkt je plan en geeft spaartips.",
+    "d.aiAsk": "Vraag mijn advies", "d.aiThinking": "Denkt na…", "d.aiLocal": "Offline advies",
+    "d.aiFail": "AI niet bereikbaar — offline advies getoond.",
+    "d.language": "Taal", "d.currency": "Valuta", "d.search": "Zoeken…",
+    "d.restart": "Opnieuw", "d.delete": "Verwijderen", "d.edit": "Wijzigen",
+    "d.empty": "Nog geen categorieën — tik “Categorie toevoegen”.",
+    "d.goal": "Streef naar minstens", "d.perMonth": "per maand", "d.monthShort": "mnd",
+    "d.verdictOk": "Je plan past bij je salaris.", "d.verdictTight": "Je plan is krap — weinig ruimte voor verrassingen.",
+    "d.verdictOver": "Je geeft meer uit dan je verdient.",
+    "d.saved": "Opgeslagen", "d.removed": "Verwijderd", "d.added": "Toegevoegd",
+    "tip.good": "Je spaarquote is gezond — ga zo door.",
+    "tip.saveLow": "Probeer minstens 20% van je salaris te sparen.",
+    "tip.rent": "Wonen kost meer dan 30% van je salaris. Goedkoper wonen of een huisgenoot helpt veel.",
+    "tip.food": "Eten en boodschappen boven 25%. Zelf koken en minder bestellen bespaart het meest.",
+    "tip.ent": "Vrije tijd boven 10%. Een vast maandbedrag maakt geld vrij.",
+    "tip.shop": "Veel shoppen. Gebruik de 48-uursregel bij niet-noodzakelijke aankopen.",
+    "tip.emi": "EMI's boven 40% van je salaris — riskant. Betaal de duurste lening eerst af.",
+    "tip.emg": "Bouw een noodfonds van 6 maanden uitgaven op voor je gaat beleggen.",
+    "tip.invest": "Zet je spaargeld op salarisdag in een indexfonds, voor je uitgeeft.",
+    "cat.grocery": "Boodschappen", "cat.food": "Eten", "cat.housing": "Wonen",
+    "cat.transport": "Vervoer", "cat.bills": "Rekeningen", "cat.shopping": "Shoppen",
+    "cat.health": "Gezondheid", "cat.education": "Onderwijs", "cat.entertainment": "Vrije tijd",
+    "cat.invest": "Sparen en beleggen", "cat.other": "Overig",
+    "loan.home": "Hypotheek", "loan.car": "Autolening", "loan.personal": "Persoonlijke lening",
+    "loan.edu": "Studielening", "loan.card": "Creditcard-EMI", "loan.other": "Andere lening",
+  },
+  ru: {
+    tag: "Планируйте зарплату, копите сбережения",
+    "ob.title": "Давайте настроим", "ob.sub": "Два коротких шага, и ваши цифры.",
+    "ob.name": "Ваше имя", "ob.namePh": "напр. Рия", "ob.age": "Ваш возраст", "ob.next": "Далее",
+    "ob.income": "Ваша зарплата в месяц", "ob.incomeSub": "На руки, после налогов.",
+    "ob.start": "Начать", "ob.back": "Назад",
+    "d.hello": "Здравствуйте", "d.years": "лет", "d.salary": "Зарплата в месяц",
+    "d.expenses": "Всего расходов", "d.savings": "Вы можете отложить", "d.rate": "Норма сбережений",
+    "d.addCat": "Добавить категорию", "d.pick": "Выберите категорию", "d.amount": "Сумма",
+    "d.add": "Добавить", "d.addMore": "Добавить и ещё", "d.finish": "Готово — мой план",
+    "d.cancel": "Отмена", "d.customName": "Название категории",
+    "d.bar": "Куда уходят деньги", "d.barHint": "Доля зарплаты по категориям",
+    "d.compare": "Зарплата и расходы", "d.plan": "Ваш план", "d.income": "Доход",
+    "d.spending": "Расходы", "d.savingsWord": "Сбережения",
+    "d.loans": "Кредиты и EMI", "d.addLoan": "Добавить кредит / EMI", "d.loanPick": "Выберите тип кредита",
+    "d.emi": "Платёж в месяц", "d.months": "Всего месяцев", "d.paid": "Уже оплачено месяцев",
+    "d.intRate": "Ставка % в год (необязательно)", "d.payable": "Всего к оплате",
+    "d.monthsLeft": "месяцев осталось", "d.emiShare": "зарплаты уходит на кредиты",
+    "d.totalEmi": "Всего EMI", "d.noLoan": "Кредитов нет.", "d.principal": "Сумма кредита (примерно)",
+    "d.interest": "Проценты (примерно)",
+    "d.ai": "ИИ-коуч по деньгам", "d.aiHint": "Бесплатный ИИ проверит план и подскажет, как больше копить.",
+    "d.aiAsk": "Получить совет", "d.aiThinking": "Думаю…", "d.aiLocal": "Совет офлайн",
+    "d.aiFail": "ИИ недоступен — показан совет офлайн.",
+    "d.language": "Язык", "d.currency": "Валюта", "d.search": "Поиск…",
+    "d.restart": "Начать заново", "d.delete": "Удалить", "d.edit": "Изменить",
+    "d.empty": "Пока нет категорий — нажмите «Добавить категорию».",
+    "d.goal": "Старайтесь откладывать минимум", "d.perMonth": "в месяц", "d.monthShort": "мес",
+    "d.verdictOk": "Ваш план укладывается в зарплату.", "d.verdictTight": "План плотный — мало запаса на неожиданности.",
+    "d.verdictOver": "Вы тратите больше, чем зарабатываете.",
+    "d.saved": "Сохранено", "d.removed": "Удалено", "d.added": "Добавлено",
+    "tip.good": "У вас здоровая норма сбережений — так держать.",
+    "tip.saveLow": "Старайтесь откладывать хотя бы 20% зарплаты.",
+    "tip.rent": "Жильё занимает больше 30% зарплаты. Дешевле жильё или сосед сильно помогут.",
+    "tip.food": "Еда и продукты больше 25%. Готовка дома экономит больше всего.",
+    "tip.ent": "Развлечения больше 10%. Фиксированный лимит освободит деньги.",
+    "tip.shop": "Много покупок. Правило 48 часов перед ненужной покупкой.",
+    "tip.emi": "Кредиты больше 40% зарплаты — это риск. Сначала гасите самый дорогой.",
+    "tip.emg": "Соберите резерв на 6 месяцев расходов до крупных вложений.",
+    "tip.invest": "Отправляйте сбережения в индексный фонд в день зарплаты.",
+    "cat.grocery": "Продукты", "cat.food": "Еда", "cat.housing": "Жильё",
+    "cat.transport": "Транспорт", "cat.bills": "Счета", "cat.shopping": "Покупки",
+    "cat.health": "Здоровье", "cat.education": "Образование", "cat.entertainment": "Развлечения",
+    "cat.invest": "Сбережения и вложения", "cat.other": "Другое",
+    "loan.home": "Ипотека", "loan.car": "Автокредит", "loan.personal": "Потребкредит",
+    "loan.edu": "Образовательный", "loan.card": "Кредитная карта", "loan.other": "Другой кредит",
+  },
+  ar: {
+    tag: "خطّط لراتبك وابنِ مدخراتك",
+    "ob.title": "لنبدأ الإعداد", "ob.sub": "معلومتان سريعتان ثم أرقامك.",
+    "ob.name": "اسمك", "ob.namePh": "مثال: ريا", "ob.age": "عمرك", "ob.next": "متابعة",
+    "ob.income": "راتبك الشهري", "ob.incomeSub": "الراتب الصافي بعد الضرائب.",
+    "ob.start": "ابدأ الميزانية", "ob.back": "رجوع",
+    "d.hello": "أهلًا", "d.years": "سنة", "d.salary": "الراتب الشهري",
+    "d.expenses": "إجمالي المصروف", "d.savings": "يمكنك أن تدّخر", "d.rate": "نسبة الادخار",
+    "d.addCat": "أضف فئة", "d.pick": "اختر فئة", "d.amount": "المبلغ",
+    "d.add": "إضافة", "d.addMore": "أضف وأخرى", "d.finish": "انتهيت — اعرض خطتي",
+    "d.cancel": "إلغاء", "d.customName": "اسم الفئة",
+    "d.bar": "إلى أين يذهب مالك", "d.barHint": "حصة راتبك حسب الفئة",
+    "d.compare": "الراتب مقابل المصروف", "d.plan": "خطتك", "d.income": "الدخل",
+    "d.spending": "المصروف", "d.savingsWord": "المدخرات",
+    "d.loans": "القروض والأقساط", "d.addLoan": "أضف قرضًا / قسطًا", "d.loanPick": "اختر نوع القرض",
+    "d.emi": "القسط الشهري", "d.months": "إجمالي الأشهر", "d.paid": "أشهر مدفوعة",
+    "d.intRate": "الفائدة % سنويًا (اختياري)", "d.payable": "إجمالي المستحق",
+    "d.monthsLeft": "شهرًا متبقيًا", "d.emiShare": "من الراتب للأقساط",
+    "d.totalEmi": "إجمالي الأقساط", "d.noLoan": "لا قروض.", "d.principal": "مبلغ القرض (تقريبًا)",
+    "d.interest": "الفائدة (تقريبًا)",
+    "d.ai": "مدرب المال الذكي", "d.aiHint": "ذكاء اصطناعي مجاني يراجع خطتك ويقترح طرق الادخار.",
+    "d.aiAsk": "أريد نصيحتي", "d.aiThinking": "يفكر…", "d.aiLocal": "نصيحة دون اتصال",
+    "d.aiFail": "الذكاء الاصطناعي غير متاح — نعرض نصيحة دون اتصال.",
+    "d.language": "اللغة", "d.currency": "العملة", "d.search": "ابحث…",
+    "d.restart": "ابدأ من جديد", "d.delete": "حذف", "d.edit": "تعديل",
+    "d.empty": "لا فئات بعد — اضغط «أضف فئة».",
+    "d.goal": "استهدف ادخار ما لا يقل عن", "d.perMonth": "شهريًا", "d.monthShort": "شهر",
+    "d.verdictOk": "خطتك تناسب راتبك.", "d.verdictTight": "خطتك ضيقة — لا مجال كبير للمفاجآت.",
+    "d.verdictOver": "تنفق أكثر مما تكسب.",
+    "d.saved": "تم الحفظ", "d.removed": "تم الحذف", "d.added": "تمت الإضافة",
+    "tip.good": "نسبة ادخارك جيدة — استمر.",
+    "tip.saveLow": "حاول ادخار 20% من راتبك على الأقل.",
+    "tip.rent": "السكن يتجاوز 30% من راتبك. مكان أرخص أو شريك سكن يوفّر كثيرًا.",
+    "tip.food": "الطعام والبقالة يتجاوزان 25%. الطبخ في المنزل يوفّر أكثر.",
+    "tip.ent": "الترفيه يتجاوز 10%. حد شهري ثابت يحرّر المال.",
+    "tip.shop": "التسوق كثير. طبّق قاعدة 48 ساعة قبل الشراء غير الضروري.",
+    "tip.emi": "الأقساط تتجاوز 40% من راتبك — هذا خطر. سدّد أغلى قرض أولًا.",
+    "tip.emg": "ابنِ صندوق طوارئ لمصروف 6 أشهر قبل الاستثمار الكبير.",
+    "tip.invest": "حوّل مدخراتك إلى صندوق مؤشر في يوم الراتب قبل الإنفاق.",
+    "cat.grocery": "بقالة", "cat.food": "طعام", "cat.housing": "سكن",
+    "cat.transport": "مواصلات", "cat.bills": "فواتير", "cat.shopping": "تسوق",
+    "cat.health": "صحة", "cat.education": "تعليم", "cat.entertainment": "ترفيه",
+    "cat.invest": "ادخار واستثمار", "cat.other": "أخرى",
+    "loan.home": "قرض سكن", "loan.car": "قرض سيارة", "loan.personal": "قرض شخصي",
+    "loan.edu": "قرض تعليمي", "loan.card": "بطاقة ائتمان", "loan.other": "قرض آخر",
+  },
+  fa: {
+    tag: "حقوق را برنامه‌ریزی کن، پس‌انداز بساز",
+    "ob.title": "بیا شروع کنیم", "ob.sub": "دو نکته کوتاه، بعد اعداد تو.",
+    "ob.name": "نام شما", "ob.namePh": "مثلاً ریا", "ob.age": "سن شما", "ob.next": "ادامه",
+    "ob.income": "حقوق ماهانه شما", "ob.incomeSub": "حقوق خالص پس از مالیات.",
+    "ob.start": "شروع بودجه", "ob.back": "بازگشت",
+    "d.hello": "سلام", "d.years": "سال", "d.salary": "حقوق ماهانه",
+    "d.expenses": "کل هزینه", "d.savings": "می‌توانید پس‌انداز کنید", "d.rate": "نرخ پس‌انداز",
+    "d.addCat": "افزودن دسته", "d.pick": "یک دسته انتخاب کنید", "d.amount": "مبلغ",
+    "d.add": "افزودن", "d.addMore": "افزودن و یکی دیگر", "d.finish": "تمام — برنامه من",
+    "d.cancel": "لغو", "d.customName": "نام دسته",
+    "d.bar": "پول شما کجا می‌رود", "d.barHint": "سهم حقوق، به تفکیک دسته",
+    "d.compare": "حقوق در برابر هزینه", "d.plan": "برنامه شما", "d.income": "درآمد",
+    "d.spending": "هزینه", "d.savingsWord": "پس‌انداز",
+    "d.loans": "وام و قسط", "d.addLoan": "افزودن وام / قسط", "d.loanPick": "نوع وام را انتخاب کنید",
+    "d.emi": "قسط ماهانه", "d.months": "کل ماه‌ها", "d.paid": "ماه‌های پرداخت‌شده",
+    "d.intRate": "سود % سالانه (اختیاری)", "d.payable": "کل قابل پرداخت",
+    "d.monthsLeft": "ماه باقی‌مانده", "d.emiShare": "از حقوق صرف قسط",
+    "d.totalEmi": "کل اقساط", "d.noLoan": "وامی اضافه نشده.", "d.principal": "مبلغ وام (تقریبی)",
+    "d.interest": "سود (تقریبی)",
+    "d.ai": "مربی مالی هوشمند", "d.aiHint": "هوش مصنوعی رایگان برنامه شما را بررسی و راه پس‌انداز می‌دهد.",
+    "d.aiAsk": "مشاوره بگیر", "d.aiThinking": "در حال فکر…", "d.aiLocal": "مشاوره آفلاین",
+    "d.aiFail": "دسترسی به هوش مصنوعی نیست — مشاوره آفلاین نمایش داده می‌شود.",
+    "d.language": "زبان", "d.currency": "ارز", "d.search": "جستجو…",
+    "d.restart": "شروع دوباره", "d.delete": "حذف", "d.edit": "ویرایش",
+    "d.empty": "هنوز دسته‌ای نیست — «افزودن دسته» را بزنید.",
+    "d.goal": "حداقل این‌قدر پس‌انداز کن", "d.perMonth": "در ماه", "d.monthShort": "ماه",
+    "d.verdictOk": "برنامه شما با حقوق می‌خواند.", "d.verdictTight": "برنامه تنگ است — جای غافلگیری کم است.",
+    "d.verdictOver": "بیشتر از درآمدت خرج می‌کنی.",
+    "d.saved": "ذخیره شد", "d.removed": "حذف شد", "d.added": "افزوده شد",
+    "tip.good": "نرخ پس‌اندازت خوب است — ادامه بده.",
+    "tip.saveLow": "تلاش کن حداقل ۲۰٪ حقوق را پس‌انداز کنی.",
+    "tip.rent": "مسکن بیش از ۳۰٪ حقوق است. خانه ارزان‌تر یا هم‌خانه کمک زیادی می‌کند.",
+    "tip.food": "خورد و خوراک بیش از ۲۵٪ است. آشپزی در خانه بیشترین صرفه را دارد.",
+    "tip.ent": "تفریح بیش از ۱۰٪ است. یک سقف ماهانه پول آزاد می‌کند.",
+    "tip.shop": "خرید زیاد است. قاعده ۴۸ ساعت پیش از خرید غیرضروری.",
+    "tip.emi": "اقساط بیش از ۴۰٪ حقوق است — پرخطر. گران‌ترین وام را اول بده.",
+    "tip.emg": "قبل از سرمایه‌گذاری بزرگ، صندوق اضطراری ۶ ماه هزینه بساز.",
+    "tip.invest": "پس‌انداز را همان روز حقوق به صندوق شاخص بسپار.",
+    "cat.grocery": "خرید خواروبار", "cat.food": "خورد و خوراک", "cat.housing": "مسکن",
+    "cat.transport": "حمل‌ونقل", "cat.bills": "قبض‌ها", "cat.shopping": "خرید",
+    "cat.health": "سلامت", "cat.education": "آموزش", "cat.entertainment": "تفریح",
+    "cat.invest": "پس‌انداز و سرمایه‌گذاری", "cat.other": "دیگر",
+    "loan.home": "وام مسکن", "loan.car": "وام خودرو", "loan.personal": "وام شخصی",
+    "loan.edu": "وام تحصیلی", "loan.card": "کارت اعتباری", "loan.other": "وام دیگر",
+  },
+  zh: {
+    tag: "规划薪水，积累储蓄",
+    "ob.title": "先做个设置", "ob.sub": "两个小问题，然后是你的数字。",
+    "ob.name": "你的名字", "ob.namePh": "例如 Riya", "ob.age": "你的年龄", "ob.next": "继续",
+    "ob.income": "你的月薪", "ob.incomeSub": "税后到手工资。",
+    "ob.start": "开始记账", "ob.back": "返回",
+    "d.hello": "你好", "d.years": "岁", "d.salary": "月薪",
+    "d.expenses": "总支出", "d.savings": "你可以存下", "d.rate": "储蓄率",
+    "d.addCat": "添加类别", "d.pick": "选择一个类别", "d.amount": "金额",
+    "d.add": "添加", "d.addMore": "添加并继续", "d.finish": "完成 — 看我的方案",
+    "d.cancel": "取消", "d.customName": "类别名称",
+    "d.bar": "你的钱花在哪", "d.barHint": "各类别占月薪的比例",
+    "d.compare": "收入 vs 支出", "d.plan": "你的方案", "d.income": "收入",
+    "d.spending": "支出", "d.savingsWord": "储蓄",
+    "d.loans": "贷款与月供", "d.addLoan": "添加贷款 / 月供", "d.loanPick": "选择贷款类型",
+    "d.emi": "每月还款", "d.months": "总月数", "d.paid": "已还月数",
+    "d.intRate": "年利率 %（可选）", "d.payable": "还款总额",
+    "d.monthsLeft": "个月剩余", "d.emiShare": "月薪用于还款",
+    "d.totalEmi": "还款合计", "d.noLoan": "还没有贷款。", "d.principal": "贷款本金（约）",
+    "d.interest": "利息（约）",
+    "d.ai": "AI 理财教练", "d.aiHint": "免费 AI 检查你的方案，并给出省钱建议。",
+    "d.aiAsk": "获取建议", "d.aiThinking": "思考中…", "d.aiLocal": "离线建议",
+    "d.aiFail": "无法连接 AI — 显示离线建议。",
+    "d.language": "语言", "d.currency": "货币", "d.search": "搜索…",
+    "d.restart": "重新开始", "d.delete": "删除", "d.edit": "编辑",
+    "d.empty": "还没有类别 — 点“添加类别”。",
+    "d.goal": "至少存下", "d.perMonth": "每月", "d.monthShort": "月",
+    "d.verdictOk": "你的方案与收入匹配。", "d.verdictTight": "方案偏紧 —— 应对意外的空间很小。",
+    "d.verdictOver": "支出超过收入。",
+    "d.saved": "已保存", "d.removed": "已删除", "d.added": "已添加",
+    "tip.good": "你的储蓄率健康，继续保持。",
+    "tip.saveLow": "尽量存下至少 20% 的月薪。",
+    "tip.rent": "住房超过月薪的 30%。更便宜的房子或合租能省很多。",
+    "tip.food": "餐饮和买菜超过 25%。在家做饭最省。",
+    "tip.ent": "娱乐超过 10%。设定固定月度上限就能省钱。",
+    "tip.shop": "购物偏多。非必需品先等 48 小时。",
+    "tip.emi": "还款超过月薪 40% —— 风险较高。先还最贵的贷款。",
+    "tip.emg": "大额投资前，先准备 6 个月支出的应急金。",
+    "tip.invest": "发薪日当天就把储蓄转入指数基金。",
+    "cat.grocery": "买菜", "cat.food": "餐饮", "cat.housing": "住房",
+    "cat.transport": "交通", "cat.bills": "账单", "cat.shopping": "购物",
+    "cat.health": "健康", "cat.education": "教育", "cat.entertainment": "娱乐",
+    "cat.invest": "储蓄与投资", "cat.other": "其他",
+    "loan.home": "房贷", "loan.car": "车贷", "loan.personal": "个人贷款",
+    "loan.edu": "教育贷款", "loan.card": "信用卡分期", "loan.other": "其他贷款",
+  },
+  ja: {
+    tag: "給料を計画し、貯金を増やそう",
+    "ob.title": "はじめましょう", "ob.sub": "2つの入力だけで、数字が出ます。",
+    "ob.name": "お名前", "ob.namePh": "例：リヤ", "ob.age": "年齢", "ob.next": "次へ",
+    "ob.income": "月収", "ob.incomeSub": "税金を引いた手取り額。",
+    "ob.start": "予算をはじめる", "ob.back": "戻る",
+    "d.hello": "こんにちは", "d.years": "歳", "d.salary": "月収",
+    "d.expenses": "支出合計", "d.savings": "貯められる額", "d.rate": "貯蓄率",
+    "d.addCat": "カテゴリを追加", "d.pick": "カテゴリを選ぶ", "d.amount": "金額",
+    "d.add": "追加", "d.addMore": "追加して次へ", "d.finish": "完了 — プランを見る",
+    "d.cancel": "キャンセル", "d.customName": "カテゴリ名",
+    "d.bar": "お金の使い道", "d.barHint": "月収に対する割合（カテゴリ別）",
+    "d.compare": "収入と支出", "d.plan": "あなたのプラン", "d.income": "収入",
+    "d.spending": "支出", "d.savingsWord": "貯金",
+    "d.loans": "ローンと返済", "d.addLoan": "ローン / 返済を追加", "d.loanPick": "ローンの種類を選ぶ",
+    "d.emi": "毎月の返済額", "d.months": "総月数", "d.paid": "返済済み月数",
+    "d.intRate": "年利 %（任意）", "d.payable": "返済総額",
+    "d.monthsLeft": "か月残り", "d.emiShare": "月収のうち返済",
+    "d.totalEmi": "返済合計", "d.noLoan": "ローンはありません。", "d.principal": "借入額（概算）",
+    "d.interest": "利息（概算）",
+    "d.ai": "AIマネーコーチ", "d.aiHint": "無料AIがプランを確認し、貯金のコツを提案します。",
+    "d.aiAsk": "アドバイスをもらう", "d.aiThinking": "考え中…", "d.aiLocal": "オフラインの助言",
+    "d.aiFail": "AIに接続できません — オフラインの助言を表示します。",
+    "d.language": "言語", "d.currency": "通貨", "d.search": "検索…",
+    "d.restart": "やり直す", "d.delete": "削除", "d.edit": "編集",
+    "d.empty": "まだカテゴリがありません — 「カテゴリを追加」を押してください。",
+    "d.goal": "少なくともこれだけ貯める", "d.perMonth": "毎月", "d.monthShort": "か月",
+    "d.verdictOk": "プランは月収に収まっています。", "d.verdictTight": "余裕が少なめです — 急な出費に注意。",
+    "d.verdictOver": "収入より支出が多くなっています。",
+    "d.saved": "保存しました", "d.removed": "削除しました", "d.added": "追加しました",
+    "tip.good": "貯蓄率は良好です。この調子で。",
+    "tip.saveLow": "月収の20%以上を貯めることを目指しましょう。",
+    "tip.rent": "住居費が月収の30%を超えています。家賃の安い場所や同居で大きく改善します。",
+    "tip.food": "食費と食料品が25%超。自炊とデリバリー減が最も効きます。",
+    "tip.ent": "娯楽が10%超。月の上限を決めるとお金が残ります。",
+    "tip.shop": "買い物が多いです。不要な買い物は48時間ルールを。",
+    "tip.emi": "返済が月収の40%超は危険。一番高いローンから返しましょう。",
+    "tip.emg": "大きな投資の前に生活費6か月分の緊急資金を。",
+    "tip.invest": "給料日に先に積立（インデックス等）へ回しましょう。",
+    "cat.grocery": "食料品", "cat.food": "食費", "cat.housing": "住居",
+    "cat.transport": "交通", "cat.bills": "公共料金", "cat.shopping": "買い物",
+    "cat.health": "健康", "cat.education": "教育", "cat.entertainment": "娯楽",
+    "cat.invest": "貯蓄・投資", "cat.other": "その他",
+    "loan.home": "住宅ローン", "loan.car": "カーローン", "loan.personal": "個人ローン",
+    "loan.edu": "教育ローン", "loan.card": "カード分割", "loan.other": "その他ローン",
+  },
+  ko: {
+    tag: "월급을 계획하고 저축을 늘리세요",
+    "ob.title": "시작해 볼까요", "ob.sub": "두 가지만 입력하면 숫자가 나옵니다.",
+    "ob.name": "이름", "ob.namePh": "예: 리야", "ob.age": "나이", "ob.next": "다음",
+    "ob.income": "월급", "ob.incomeSub": "세후 실수령액.",
+    "ob.start": "예산 시작", "ob.back": "뒤로",
+    "d.hello": "안녕하세요", "d.years": "세", "d.salary": "월급",
+    "d.expenses": "총지출", "d.savings": "저축 가능 금액", "d.rate": "저축률",
+    "d.addCat": "카테고리 추가", "d.pick": "카테고리 선택", "d.amount": "금액",
+    "d.add": "추가", "d.addMore": "추가하고 계속", "d.finish": "완료 — 내 계획 보기",
+    "d.cancel": "취소", "d.customName": "카테고리 이름",
+    "d.bar": "돈이 어디로 가나요", "d.barHint": "월급 대비 카테고리 비중",
+    "d.compare": "수입 vs 지출", "d.plan": "내 계획", "d.income": "수입",
+    "d.spending": "지출", "d.savingsWord": "저축",
+    "d.loans": "대출과 할부", "d.addLoan": "대출 / 할부 추가", "d.loanPick": "대출 종류 선택",
+    "d.emi": "월 상환액", "d.months": "총 개월", "d.paid": "이미 낸 개월",
+    "d.intRate": "연 이자 % (선택)", "d.payable": "총 상환액",
+    "d.monthsLeft": "개월 남음", "d.emiShare": "월급 중 상환 비중",
+    "d.totalEmi": "총 상환액", "d.noLoan": "대출이 없습니다.", "d.principal": "대출 원금 (약)",
+    "d.interest": "이자 (약)",
+    "d.ai": "AI 머니 코치", "d.aiHint": "무료 AI가 계획을 보고 저축 방법을 알려줍니다.",
+    "d.aiAsk": "조언 받기", "d.aiThinking": "생각 중…", "d.aiLocal": "오프라인 조언",
+    "d.aiFail": "AI에 연결할 수 없어 오프라인 조언을 보여줍니다.",
+    "d.language": "언어", "d.currency": "통화", "d.search": "검색…",
+    "d.restart": "다시 시작", "d.delete": "삭제", "d.edit": "수정",
+    "d.empty": "아직 카테고리가 없습니다 — “카테고리 추가”를 누르세요.",
+    "d.goal": "최소 이만큼 저축하기", "d.perMonth": "매월", "d.monthShort": "개월",
+    "d.verdictOk": "계획이 월급에 맞습니다.", "d.verdictTight": "계획이 빡빡합니다 — 예상 밖 지출 여유가 적어요.",
+    "d.verdictOver": "수입보다 지출이 많습니다.",
+    "d.saved": "저장됨", "d.removed": "삭제됨", "d.added": "추가됨",
+    "tip.good": "저축률이 건강합니다. 계속 유지하세요.",
+    "tip.saveLow": "월급의 최소 20%를 저축해 보세요.",
+    "tip.rent": "주거비가 월급의 30%를 넘습니다. 더 싼 집이나 룸메이트가 큰 도움이 됩니다.",
+    "tip.food": "식비와 장보기가 25%를 넘습니다. 집밥이 가장 많이 아낍니다.",
+    "tip.ent": "여가비가 10%를 넘습니다. 월 한도를 정하면 돈이 남습니다.",
+    "tip.shop": "쇼핑이 많습니다. 비필수품은 48시간 규칙을 쓰세요.",
+    "tip.emi": "상환이 월급의 40%를 넘으면 위험합니다. 가장 비싼 대출부터 갚으세요.",
+    "tip.emg": "큰 투자 전에 6개월 생활비 비상금을 만드세요.",
+    "tip.invest": "월급날 바로 적립식 펀드로 자동이체하세요.",
+    "cat.grocery": "장보기", "cat.food": "식비", "cat.housing": "주거",
+    "cat.transport": "교통", "cat.bills": "공과금", "cat.shopping": "쇼핑",
+    "cat.health": "건강", "cat.education": "교육", "cat.entertainment": "여가",
+    "cat.invest": "저축과 투자", "cat.other": "기타",
+    "loan.home": "주택담보", "loan.car": "자동차", "loan.personal": "신용대출",
+    "loan.edu": "학자금", "loan.card": "카드 할부", "loan.other": "기타 대출",
+  },
+  id: {
+    tag: "Rencanakan gaji, tumbuhkan tabungan",
+    "ob.title": "Mari kita atur", "ob.sub": "Dua hal singkat, lalu angka Anda.",
+    "ob.name": "Nama Anda", "ob.namePh": "mis. Riya", "ob.age": "Usia Anda", "ob.next": "Lanjut",
+    "ob.income": "Gaji bulanan Anda", "ob.incomeSub": "Gaji bersih setelah pajak.",
+    "ob.start": "Mulai anggaran", "ob.back": "Kembali",
+    "d.hello": "Halo", "d.years": "tahun", "d.salary": "Gaji bulanan",
+    "d.expenses": "Total pengeluaran", "d.savings": "Anda bisa menabung", "d.rate": "Rasio tabungan",
+    "d.addCat": "Tambah kategori", "d.pick": "Pilih kategori", "d.amount": "Jumlah",
+    "d.add": "Tambah", "d.addMore": "Tambah & lainnya", "d.finish": "Selesai — lihat rencana",
+    "d.cancel": "Batal", "d.customName": "Nama kategori",
+    "d.bar": "Ke mana uang Anda pergi", "d.barHint": "Porsi gaji per kategori",
+    "d.compare": "Gaji vs pengeluaran", "d.plan": "Rencana Anda", "d.income": "Pemasukan",
+    "d.spending": "Pengeluaran", "d.savingsWord": "Tabungan",
+    "d.loans": "Pinjaman & cicilan", "d.addLoan": "Tambah pinjaman / cicilan", "d.loanPick": "Pilih jenis pinjaman",
+    "d.emi": "Cicilan per bulan", "d.months": "Total bulan", "d.paid": "Bulan sudah dibayar",
+    "d.intRate": "Bunga % per tahun (opsional)", "d.payable": "Total harus dibayar",
+    "d.monthsLeft": "bulan tersisa", "d.emiShare": "gaji untuk cicilan",
+    "d.totalEmi": "Total cicilan", "d.noLoan": "Belum ada pinjaman.", "d.principal": "Pokok pinjaman (kira-kira)",
+    "d.interest": "Bunga (kira-kira)",
+    "d.ai": "Pelatih uang AI", "d.aiHint": "AI gratis memeriksa rencana Anda dan memberi cara menabung.",
+    "d.aiAsk": "Minta saran saya", "d.aiThinking": "Berpikir…", "d.aiLocal": "Saran offline",
+    "d.aiFail": "AI tidak terjangkau — menampilkan saran offline.",
+    "d.language": "Bahasa", "d.currency": "Mata uang", "d.search": "Cari…",
+    "d.restart": "Mulai ulang", "d.delete": "Hapus", "d.edit": "Ubah",
+    "d.empty": "Belum ada kategori — tekan “Tambah kategori”.",
+    "d.goal": "Targetkan menabung minimal", "d.perMonth": "per bulan", "d.monthShort": "bln",
+    "d.verdictOk": "Rencana Anda sesuai gaji.", "d.verdictTight": "Rencana ketat — ruang untuk kejutan kecil.",
+    "d.verdictOver": "Anda berbelanja lebih dari penghasilan.",
+    "d.saved": "Tersimpan", "d.removed": "Dihapus", "d.added": "Ditambahkan",
+    "tip.good": "Rasio tabungan Anda sehat — pertahankan.",
+    "tip.saveLow": "Coba sisihkan minimal 20% gaji.",
+    "tip.rent": "Tempat tinggal lebih dari 30% gaji. Tempat lebih murah atau teman sekamar sangat membantu.",
+    "tip.food": "Makan dan belanja dapur lewat 25%. Masak sendiri paling menghemat.",
+    "tip.ent": "Hiburan di atas 10%. Batas bulanan tetap menghemat uang.",
+    "tip.shop": "Belanja tinggi. Pakai aturan 48 jam sebelum beli barang tidak penting.",
+    "tip.emi": "Cicilan di atas 40% gaji — berisiko. Lunasi pinjaman termahal dulu.",
+    "tip.emg": "Bangun dana darurat 6 bulan pengeluaran sebelum investasi besar.",
+    "tip.invest": "Pindahkan tabungan ke reksa dana indeks pada hari gajian.",
+    "cat.grocery": "Belanja dapur", "cat.food": "Makan", "cat.housing": "Tempat tinggal",
+    "cat.transport": "Transportasi", "cat.bills": "Tagihan", "cat.shopping": "Belanja",
+    "cat.health": "Kesehatan", "cat.education": "Pendidikan", "cat.entertainment": "Hiburan",
+    "cat.invest": "Tabungan & investasi", "cat.other": "Lainnya",
+    "loan.home": "KPR", "loan.car": "Kredit mobil", "loan.personal": "Pinjaman pribadi",
+    "loan.edu": "Pinjaman pendidikan", "loan.card": "Cicilan kartu", "loan.other": "Pinjaman lain",
+  },
+  tr: {
+    tag: "Maaşını planla, birikimini büyüt",
+    "ob.title": "Hadi kuralım", "ob.sub": "İki kısa bilgi, sonra rakamların.",
+    "ob.name": "Adın", "ob.namePh": "ör. Riya", "ob.age": "Yaşın", "ob.next": "Devam",
+    "ob.income": "Aylık maaşın", "ob.incomeSub": "Vergiden sonra eline geçen maaş.",
+    "ob.start": "Bütçeye başla", "ob.back": "Geri",
+    "d.hello": "Merhaba", "d.years": "yaş", "d.salary": "Aylık maaş",
+    "d.expenses": "Toplam harcama", "d.savings": "Biriktirebilirsin", "d.rate": "Birikim oranı",
+    "d.addCat": "Kategori ekle", "d.pick": "Kategori seç", "d.amount": "Tutar",
+    "d.add": "Ekle", "d.addMore": "Ekle ve bir tane daha", "d.finish": "Bitti — planımı göster",
+    "d.cancel": "İptal", "d.customName": "Kategori adı",
+    "d.bar": "Paran nereye gidiyor", "d.barHint": "Maaşın kategori payı",
+    "d.compare": "Maaş ve harcama", "d.plan": "Planın", "d.income": "Gelir",
+    "d.spending": "Harcama", "d.savingsWord": "Birikim",
+    "d.loans": "Krediler ve taksit", "d.addLoan": "Kredi / taksit ekle", "d.loanPick": "Kredi türü seç",
+    "d.emi": "Aylık taksit", "d.months": "Toplam ay", "d.paid": "Ödenen ay",
+    "d.intRate": "Yıllık faiz % (isteğe bağlı)", "d.payable": "Toplam ödenecek",
+    "d.monthsLeft": "ay kaldı", "d.emiShare": "maaşın taksite giden kısmı",
+    "d.totalEmi": "Toplam taksit", "d.noLoan": "Kredi yok.", "d.principal": "Kredi tutarı (yaklaşık)",
+    "d.interest": "Faiz (yaklaşık)",
+    "d.ai": "AI para koçu", "d.aiHint": "Ücretsiz AI planını inceler ve birikim yolları önerir.",
+    "d.aiAsk": "Tavsiyemi al", "d.aiThinking": "Düşünüyor…", "d.aiLocal": "Çevrimdışı tavsiye",
+    "d.aiFail": "AI'ya ulaşılamadı — çevrimdışı tavsiye gösteriliyor.",
+    "d.language": "Dil", "d.currency": "Para birimi", "d.search": "Ara…",
+    "d.restart": "Yeniden başla", "d.delete": "Sil", "d.edit": "Düzenle",
+    "d.empty": "Henüz kategori yok — “Kategori ekle”ye bas.",
+    "d.goal": "En az bu kadar biriktirmeyi hedefle", "d.perMonth": "aylık", "d.monthShort": "ay",
+    "d.verdictOk": "Planın maaşına uyuyor.", "d.verdictTight": "Plan sıkışık — sürprizlere az yer var.",
+    "d.verdictOver": "Kazandığından fazla harcıyorsun.",
+    "d.saved": "Kaydedildi", "d.removed": "Silindi", "d.added": "Eklendi",
+    "tip.good": "Birikim oranın sağlıklı, böyle devam.",
+    "tip.saveLow": "Maaşının en az %20'sini biriktirmeye çalış.",
+    "tip.rent": "Konut maaşının %30'unu aşıyor. Daha ucuz ev veya ev arkadaşı çok kazandırır.",
+    "tip.food": "Yemek ve market %25'i aşıyor. Evde yemek en çok tasarrufu sağlar.",
+    "tip.ent": "Eğlence %10'u aşıyor. Sabit aylık sınır para bırakır.",
+    "tip.shop": "Alışveriş fazla. Zorunlu olmayan alışverişte 48 saat kuralı uygula.",
+    "tip.emi": "Taksitler maaşın %40'ını aşıyor — riskli. Önce en pahalı krediyi kapat.",
+    "tip.emg": "Büyük yatırımdan önce 6 aylık gider için acil fon oluştur.",
+    "tip.invest": "Birikimini maaş günü endeks fonuna aktar.",
+    "cat.grocery": "Market", "cat.food": "Yemek", "cat.housing": "Konut",
+    "cat.transport": "Ulaşım", "cat.bills": "Faturalar", "cat.shopping": "Alışveriş",
+    "cat.health": "Sağlık", "cat.education": "Eğitim", "cat.entertainment": "Eğlence",
+    "cat.invest": "Birikim ve yatırım", "cat.other": "Diğer",
+    "loan.home": "Konut kredisi", "loan.car": "Taşıt kredisi", "loan.personal": "İhtiyaç kredisi",
+    "loan.edu": "Eğitim kredisi", "loan.card": "Kredi kartı taksiti", "loan.other": "Diğer kredi",
+  },
+  vi: {
+    tag: "Lên kế hoạch lương, tăng tiền tiết kiệm",
+    "ob.title": "Thiết lập nhé", "ob.sub": "Hai thông tin nhanh, rồi đến số liệu của bạn.",
+    "ob.name": "Tên của bạn", "ob.namePh": "vd. Riya", "ob.age": "Tuổi", "ob.next": "Tiếp",
+    "ob.income": "Lương hàng tháng", "ob.incomeSub": "Lương thực nhận sau thuế.",
+    "ob.start": "Bắt đầu", "ob.back": "Quay lại",
+    "d.hello": "Xin chào", "d.years": "tuổi", "d.salary": "Lương tháng",
+    "d.expenses": "Tổng chi", "d.savings": "Bạn có thể tiết kiệm", "d.rate": "Tỷ lệ tiết kiệm",
+    "d.addCat": "Thêm danh mục", "d.pick": "Chọn danh mục", "d.amount": "Số tiền",
+    "d.add": "Thêm", "d.addMore": "Thêm và tiếp tục", "d.finish": "Xong — xem kế hoạch",
+    "d.cancel": "Huỷ", "d.customName": "Tên danh mục",
+    "d.bar": "Tiền của bạn đi đâu", "d.barHint": "Tỷ lệ trên lương theo danh mục",
+    "d.compare": "Lương và chi tiêu", "d.plan": "Kế hoạch của bạn", "d.income": "Thu nhập",
+    "d.spending": "Chi tiêu", "d.savingsWord": "Tiết kiệm",
+    "d.loans": "Khoản vay và trả góp", "d.addLoan": "Thêm khoản vay / trả góp", "d.loanPick": "Chọn loại vay",
+    "d.emi": "Trả góp mỗi tháng", "d.months": "Tổng số tháng", "d.paid": "Số tháng đã trả",
+    "d.intRate": "Lãi suất %/năm (tuỳ chọn)", "d.payable": "Tổng phải trả",
+    "d.monthsLeft": "tháng còn lại", "d.emiShare": "lương dành cho trả góp",
+    "d.totalEmi": "Tổng trả góp", "d.noLoan": "Chưa có khoản vay.", "d.principal": "Gốc vay (ước tính)",
+    "d.interest": "Lãi (ước tính)",
+    "d.ai": "Huấn luyện viên tiền AI", "d.aiHint": "AI miễn phí xem kế hoạch và gợi ý cách tiết kiệm.",
+    "d.aiAsk": "Nhận lời khuyên", "d.aiThinking": "Đang nghĩ…", "d.aiLocal": "Lời khuyên ngoại tuyến",
+    "d.aiFail": "Không kết nối được AI — hiển thị lời khuyên ngoại tuyến.",
+    "d.language": "Ngôn ngữ", "d.currency": "Tiền tệ", "d.search": "Tìm…",
+    "d.restart": "Bắt đầu lại", "d.delete": "Xoá", "d.edit": "Sửa",
+    "d.empty": "Chưa có danh mục — nhấn “Thêm danh mục”.",
+    "d.goal": "Cố tiết kiệm ít nhất", "d.perMonth": "mỗi tháng", "d.monthShort": "th",
+    "d.verdictOk": "Kế hoạch vừa với lương của bạn.", "d.verdictTight": "Kế hoạch khá chặt — ít chỗ cho phát sinh.",
+    "d.verdictOver": "Bạn chi nhiều hơn thu nhập.",
+    "d.saved": "Đã lưu", "d.removed": "Đã xoá", "d.added": "Đã thêm",
+    "tip.good": "Tỷ lệ tiết kiệm tốt — tiếp tục nhé.",
+    "tip.saveLow": "Cố gắng để dành ít nhất 20% lương.",
+    "tip.rent": "Nhà ở chiếm hơn 30% lương. Nhà rẻ hơn hoặc ở ghép giúp rất nhiều.",
+    "tip.food": "Ăn uống và đi chợ vượt 25%. Nấu ở nhà tiết kiệm nhất.",
+    "tip.ent": "Giải trí trên 10%. Đặt hạn mức tháng sẽ dư tiền.",
+    "tip.shop": "Chi tiêu mua sắm cao. Áp dụng quy tắc 48 giờ trước khi mua đồ không cần thiết.",
+    "tip.emi": "Trả góp vượt 40% lương — rủi ro. Trả khoản vay đắt nhất trước.",
+    "tip.emg": "Lập quỹ khẩn cấp 6 tháng chi tiêu trước khi đầu tư lớn.",
+    "tip.invest": "Chuyển tiền tiết kiệm vào quỹ chỉ số ngay ngày nhận lương.",
+    "cat.grocery": "Đi chợ", "cat.food": "Ăn uống", "cat.housing": "Nhà ở",
+    "cat.transport": "Đi lại", "cat.bills": "Hoá đơn", "cat.shopping": "Mua sắm",
+    "cat.health": "Sức khoẻ", "cat.education": "Giáo dục", "cat.entertainment": "Giải trí",
+    "cat.invest": "Tiết kiệm và đầu tư", "cat.other": "Khác",
+    "loan.home": "Vay mua nhà", "loan.car": "Vay mua xe", "loan.personal": "Vay tiêu dùng",
+    "loan.edu": "Vay học tập", "loan.card": "Thẻ tín dụng", "loan.other": "Khoản vay khác",
+  },
+  th: {
+    tag: "วางแผนเงินเดือน สร้างเงินออม",
+    "ob.title": "มาเริ่มกันเลย", "ob.sub": "สองคำถามสั้น ๆ แล้วดูตัวเลขของคุณ",
+    "ob.name": "ชื่อของคุณ", "ob.namePh": "เช่น Riya", "ob.age": "อายุ", "ob.next": "ต่อไป",
+    "ob.income": "เงินเดือนต่อเดือน", "ob.incomeSub": "เงินเดือนสุทธิหลังหักภาษี",
+    "ob.start": "เริ่มทำงบ", "ob.back": "ย้อนกลับ",
+    "d.hello": "สวัสดี", "d.years": "ปี", "d.salary": "เงินเดือน",
+    "d.expenses": "รายจ่ายทั้งหมด", "d.savings": "คุณออมได้", "d.rate": "อัตราการออม",
+    "d.addCat": "เพิ่มหมวด", "d.pick": "เลือกหมวด", "d.amount": "จำนวนเงิน",
+    "d.add": "เพิ่ม", "d.addMore": "เพิ่มและต่ออีก", "d.finish": "เสร็จ — ดูแผนของฉัน",
+    "d.cancel": "ยกเลิก", "d.customName": "ชื่อหมวด",
+    "d.bar": "เงินของคุณไปไหน", "d.barHint": "สัดส่วนของเงินเดือนในแต่ละหมวด",
+    "d.compare": "เงินเดือนกับรายจ่าย", "d.plan": "แผนของคุณ", "d.income": "รายได้",
+    "d.spending": "รายจ่าย", "d.savingsWord": "เงินออม",
+    "d.loans": "สินเชื่อและค่างวด", "d.addLoan": "เพิ่มสินเชื่อ / ค่างวด", "d.loanPick": "เลือกประเภทสินเชื่อ",
+    "d.emi": "ค่างวดต่อเดือน", "d.months": "จำนวนเดือนทั้งหมด", "d.paid": "เดือนที่จ่ายแล้ว",
+    "d.intRate": "ดอกเบี้ย % ต่อปี (ไม่บังคับ)", "d.payable": "ยอดต้องจ่ายทั้งหมด",
+    "d.monthsLeft": "เดือนคงเหลือ", "d.emiShare": "ของเงินเดือนเป็นค่างวด",
+    "d.totalEmi": "ค่างวดรวม", "d.noLoan": "ยังไม่มีสินเชื่อ", "d.principal": "เงินต้นกู้ (ประมาณ)",
+    "d.interest": "ดอกเบี้ย (ประมาณ)",
+    "d.ai": "โค้ชเงิน AI", "d.aiHint": "AI ฟรีตรวจแผนของคุณและแนะนำวิธีออมเพิ่ม",
+    "d.aiAsk": "ขอคำแนะนำ", "d.aiThinking": "กำลังคิด…", "d.aiLocal": "คำแนะนำออฟไลน์",
+    "d.aiFail": "เชื่อมต่อ AI ไม่ได้ — แสดงคำแนะนำออฟไลน์",
+    "d.language": "ภาษา", "d.currency": "สกุลเงิน", "d.search": "ค้นหา…",
+    "d.restart": "เริ่มใหม่", "d.delete": "ลบ", "d.edit": "แก้ไข",
+    "d.empty": "ยังไม่มีหมวด — กด “เพิ่มหมวด”",
+    "d.goal": "ตั้งเป้าออมอย่างน้อย", "d.perMonth": "ต่อเดือน", "d.monthShort": "เดือน",
+    "d.verdictOk": "แผนของคุณพอดีกับเงินเดือน", "d.verdictTight": "แผนตึงตัว — เหลือที่ให้ค่าใช้จ่ายฉุกเฉินน้อย",
+    "d.verdictOver": "คุณใช้จ่ายมากกว่าที่หาได้",
+    "d.saved": "บันทึกแล้ว", "d.removed": "ลบแล้ว", "d.added": "เพิ่มแล้ว",
+    "tip.good": "อัตราการออมของคุณดีมาก รักษาไว้นะ",
+    "tip.saveLow": "พยายามออมอย่างน้อย 20% ของเงินเดือน",
+    "tip.rent": "ที่อยู่อาศัยเกิน 30% ของเงินเดือน บ้านที่ถูกกว่าหรือมีรูมเมทช่วยได้มาก",
+    "tip.food": "อาหารและของใช้ในบ้านเกิน 25% ทำอาหารเองประหยัดที่สุด",
+    "tip.ent": "บันเทิงเกิน 10% ตั้งวงเงินต่อเดือนจะเหลือเงิน",
+    "tip.shop": "ช้อปเยอะ ลองกฎ 48 ชั่วโมงก่อนซื้อของที่ไม่จำเป็น",
+    "tip.emi": "ค่างวดเกิน 40% ของเงินเดือน — เสี่ยง ปิดหนี้ที่ดอกสูงสุดก่อน",
+    "tip.emg": "สร้างกองทุนฉุกเฉิน 6 เดือนของรายจ่ายก่อนลงทุนใหญ่",
+    "tip.invest": "โอนเงินออมเข้ากองทุนดัชนีในวันเงินออก",
+    "cat.grocery": "ของใช้/ของกิน", "cat.food": "อาหาร", "cat.housing": "ที่อยู่อาศัย",
+    "cat.transport": "เดินทาง", "cat.bills": "บิลต่าง ๆ", "cat.shopping": "ช้อปปิ้ง",
+    "cat.health": "สุขภาพ", "cat.education": "การศึกษา", "cat.entertainment": "บันเทิง",
+    "cat.invest": "ออมและลงทุน", "cat.other": "อื่น ๆ",
+    "loan.home": "สินเชื่อบ้าน", "loan.car": "สินเชื่อรถ", "loan.personal": "สินเชื่อส่วนบุคคล",
+    "loan.edu": "สินเชื่อการศึกษา", "loan.card": "บัตรเครดิต", "loan.other": "สินเชื่ออื่น",
+  },
+  sw: {
+    tag: "Panga mshahara wako, kua mkusanyiko wa akiba",
+    "ob.title": "Tuanze", "ob.sub": "Mambo mawili mafupi, kisha namba zako.",
+    "ob.name": "Jina lako", "ob.namePh": "mf. Riya", "ob.age": "Umri wako", "ob.next": "Endelea",
+    "ob.income": "Mshahara wako wa mwezi", "ob.incomeSub": "Mshahara halisi baada ya kodi.",
+    "ob.start": "Anza bajeti", "ob.back": "Rudi",
+    "d.hello": "Habari", "d.years": "miaka", "d.salary": "Mshahara wa mwezi",
+    "d.expenses": "Jumla ya matumizi", "d.savings": "Unaweza kuweka akiba", "d.rate": "Kiwango cha akiba",
+    "d.addCat": "Ongeza aina", "d.pick": "Chagua aina", "d.amount": "Kiasi",
+    "d.add": "Ongeza", "d.addMore": "Ongeza na nyingine", "d.finish": "Imekamilika — ona mpango",
+    "d.cancel": "Ghairi", "d.customName": "Jina la aina",
+    "d.bar": "Pesa yako inakwenda wapi", "d.barHint": "Sehemu ya mshahara kwa kila aina",
+    "d.compare": "Mshahara na matumizi", "d.plan": "Mpango wako", "d.income": "Kipato",
+    "d.spending": "Matumizi", "d.savingsWord": "Akiba",
+    "d.loans": "Mikopo na malipo", "d.addLoan": "Ongeza mkopo / malipo", "d.loanPick": "Chagua aina ya mkopo",
+    "d.emi": "Malipo ya mwezi", "d.months": "Jumla ya miezi", "d.paid": "Miezi iliyolipwa",
+    "d.intRate": "Riba % kwa mwaka (hiari)", "d.payable": "Jumla ya kulipa",
+    "d.monthsLeft": "miezi iliyobaki", "d.emiShare": "ya mshahara kwa mikopo",
+    "d.totalEmi": "Jumla ya malipo", "d.noLoan": "Hakuna mkopo.", "d.principal": "Kiasi cha mkopo (takriban)",
+    "d.interest": "Riba (takriban)",
+    "d.ai": "Kocha wa fedha AI", "d.aiHint": "AI ya bure hukagua mpango wako na kushauri jinsi ya kuweka akiba.",
+    "d.aiAsk": "Pata ushauri wangu", "d.aiThinking": "Inafikiri…", "d.aiLocal": "Ushauri wa nje ya mtandao",
+    "d.aiFail": "AI haipatikani — tunaonyesha ushauri wa nje ya mtandao.",
+    "d.language": "Lugha", "d.currency": "Sarafu", "d.search": "Tafuta…",
+    "d.restart": "Anza upya", "d.delete": "Futa", "d.edit": "Badilisha",
+    "d.empty": "Hakuna aina bado — bonyeza “Ongeza aina”.",
+    "d.goal": "Lenga kuweka akiba angalau", "d.perMonth": "kwa mwezi", "d.monthShort": "mwezi",
+    "d.verdictOk": "Mpango wako unatoshea mshahara.", "d.verdictTight": "Mpango ni mchache — nafasi ndogo ya dharura.",
+    "d.verdictOver": "Unatumia zaidi ya unachopata.",
+    "d.saved": "Imehifadhiwa", "d.removed": "Imefutwa", "d.added": "Imeongezwa",
+    "tip.good": "Kiwango chako cha akiba ni kizuri — endelea.",
+    "tip.saveLow": "Jaribu kuweka akiba angalau 20% ya mshahara.",
+    "tip.rent": "Nyumba inachukua zaidi ya 30% ya mshahara. Nyumba ya bei ndogo au mwenza wa nyumba itasaidia.",
+    "tip.food": "Chakula na mboga zinapita 25%. Kupika nyumbani kunaokoa zaidi.",
+    "tip.ent": "Burudani inapita 10%. Kikomo cha mwezi kitaleta pesa.",
+    "tip.shop": "Unanunua sana. Tumia kanuni ya saa 48 kabla ya kununua kisicho cha lazima.",
+    "tip.emi": "Mikopo inapita 40% ya mshahara — hatari. Lipa mkopo wa gharama kubwa kwanza.",
+    "tip.emg": "Jenga akiba ya dharura ya miezi 6 ya matumizi kabla ya uwekezaji mkubwa.",
+    "tip.invest": "Hamisha akiba kwenye mfuko wa index siku ya mshahara.",
+    "cat.grocery": "Mboga/vyakula", "cat.food": "Chakula", "cat.housing": "Nyumba",
+    "cat.transport": "Usafiri", "cat.bills": "Bili", "cat.shopping": "Ununuzi",
+    "cat.health": "Afya", "cat.education": "Elimu", "cat.entertainment": "Burudani",
+    "cat.invest": "Akiba na uwekezaji", "cat.other": "Nyingine",
+    "loan.home": "Mkopo wa nyumba", "loan.car": "Mkopo wa gari", "loan.personal": "Mkopo binafsi",
+    "loan.edu": "Mkopo wa elimu", "loan.card": "Kadi ya mkopo", "loan.other": "Mkopo mwingine",
+  },
+});
+
+/* extra hint strings (deep-merged per language) */
+const HINTS = {
+  en:{ "d.catHint":"Add as many categories as you want, one by one.", "d.loanHint":"EMI, tenure and total payable." },
+  hi:{ "d.catHint":"जितनी चाहें श्रेणियाँ एक-एक करके जोड़ें।", "d.loanHint":"EMI, अवधि और कुल देना होगा।" },
+  bn:{ "d.catHint":"যত চান বিভাগ একে একে যোগ করুন।", "d.loanHint":"EMI, সময়কাল ও মোট দিতে হবে।" },
+  ta:{ "d.catHint":"வேண்டிய அளவு வகைகளை ஒவ்வொன்றாகச் சேர்க்கலாம்.", "d.loanHint":"EMI, காலம் மற்றும் மொத்தம் செலுத்த வேண்டியது." },
+  te:{ "d.catHint":"కావాల్సినన్ని వర్గాలు ఒక్కొక్కటిగా జోడించండి.", "d.loanHint":"EMI, కాలవ్యవధి, మొత్తం చెల్లించాల్సినది." },
+  mr:{ "d.catHint":"हव्या तितक्या श्रेणी एकामागून एक जोडा.", "d.loanHint":"EMI, कालावधी आणि एकूण द्यावे लागेल." },
+  gu:{ "d.catHint":"જેટલી જોઈએ તેટલી શ્રેણી એક પછી એક ઉમેરો.", "d.loanHint":"EMI, સમયગાળો અને કુલ ચૂકવવાનું." },
+  kn:{ "d.catHint":"ಬೇಕಾದಷ್ಟು ವರ್ಗಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಸೇರಿಸಿ.", "d.loanHint":"EMI, ಅವಧಿ ಮತ್ತು ಒಟ್ಟು ಪಾವತಿ." },
+  ml:{ "d.catHint":"ആവശ്യത്തിന് വിഭാഗങ്ങൾ ഓരോന്നായി ചേർക്കാം.", "d.loanHint":"EMI, കാലയളവ്, ആകെ അടയ്ക്കേണ്ടത്." },
+  pa:{ "d.catHint":"ਜਿੰਨੀਆਂ ਚਾਹੋ ਸ਼੍ਰੇਣੀਆਂ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਜੋੜੋ।", "d.loanHint":"EMI, ਸਮਾਂ ਅਤੇ ਕੁੱਲ ਦੇਣਾ ਪਵੇਗਾ।" },
+  ur:{ "d.catHint":"جتنے چاہیں زمرے ایک ایک کر کے شامل کریں۔", "d.loanHint":"EMI، مدت اور کل ادائیگی۔" },
+  es:{ "d.catHint":"Añade tantas categorías como quieras, una por una.", "d.loanHint":"EMI, plazo y total a pagar." },
+  fr:{ "d.catHint":"Ajoutez autant de catégories que vous voulez, une par une.", "d.loanHint":"EMI, durée et total à payer." },
+  de:{ "d.catHint":"Füge so viele Kategorien hinzu, wie du willst.", "d.loanHint":"EMI, Laufzeit und Gesamtsumme." },
+  pt:{ "d.catHint":"Adicione quantas categorias quiser, uma por uma.", "d.loanHint":"EMI, prazo e total a pagar." },
+  it:{ "d.catHint":"Aggiungi tutte le categorie che vuoi, una alla volta.", "d.loanHint":"EMI, durata e totale da pagare." },
+  nl:{ "d.catHint":"Voeg zoveel categorieën toe als je wilt.", "d.loanHint":"EMI, looptijd en totaal te betalen." },
+  ru:{ "d.catHint":"Добавляйте сколько нужно категорий — по одной.", "d.loanHint":"EMI, срок и общая сумма." },
+  ar:{ "d.catHint":"أضف ما تريد من الفئات واحدة تلو الأخرى.", "d.loanHint":"القسط والمدة والإجمالي المستحق." },
+  fa:{ "d.catHint":"هر تعداد دسته که می‌خواهی یکی‌یکی اضافه کن.", "d.loanHint":"قسط، مدت و کل پرداخت." },
+  zh:{ "d.catHint":"想加多少类别都可以，一个一个来。", "d.loanHint":"月供、期限和还款总额。" },
+  ja:{ "d.catHint":"カテゴリは好きなだけ1つずつ追加できます。", "d.loanHint":"返済額・期間・総額。" },
+  ko:{ "d.catHint":"원하는 만큼 카테고리를 하나씩 추가하세요.", "d.loanHint":"월 상환액, 기간, 총액." },
+  id:{ "d.catHint":"Tambahkan kategori sebanyak yang Anda mau.", "d.loanHint":"Cicilan, tenor dan total pembayaran." },
+  tr:{ "d.catHint":"İstediğin kadar kategori ekle, tek tek.", "d.loanHint":"Taksit, süre ve toplam ödeme." },
+  vi:{ "d.catHint":"Thêm bao nhiêu danh mục tùy bạn, từng cái một.", "d.loanHint":"Trả góp, kỳ hạn và tổng phải trả." },
+  th:{ "d.catHint":"เพิ่มหมวดได้เท่าที่ต้องการ ทีละหมวด", "d.loanHint":"ค่างวด ระยะเวลา และยอดรวม" },
+  sw:{ "d.catHint":"Ongeza aina nyingi kadri unavyotaka, moja moja.", "d.loanHint":"Malipo, muda na jumla ya kulipa." },
+};
+
+Object.keys(HINTS).forEach(function (k) {
+  window.BS_DICT[k] = Object.assign(window.BS_DICT[k] || {}, HINTS[k]);
+});
+</script>
+<script>/* =========================================================
+   Bachat Setu — live motion helpers (safe, decorative only)
+   • 3D tilt + spotlight that follows the pointer
+   • background parallax
+   • live clock in the header
+   • animated money counters
+   ========================================================= */
+(function () {
+  "use strict";
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---------- animated money counter ---------- */
+  const lastVal = new Map();
+  const anims = new Map();
+  function animateMoney(el, base, fmt) {
+    if (!el) return;
+    const key = el.id || (el.dataset.fxKey = el.dataset.fxKey || "fx" + Math.random().toString(36).slice(2));
+    const prev = lastVal.get(key);
+    lastVal.set(key, base);
+    const running = anims.get(key);
+    if (running) cancelAnimationFrame(running);
+    anims.delete(key);
+    if (reduced || prev === undefined || prev === base || !isFinite(prev) || !isFinite(base)) {
+      el.textContent = fmt(base);
+      return;
+    }
+    const t0 = performance.now();
+    const dur = 620;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(prev + (base - prev) * e);
+      if (k < 1) anims.set(key, requestAnimationFrame(step));
+      else { anims.delete(key); el.textContent = fmt(base); }
+    };
+    anims.set(key, requestAnimationFrame(step));
+  }
+
+  /* ---------- pointer parallax on the background ---------- */
+  if (!reduced && fine) {
+    let tx = 0, ty = 0, mx = 0, my = 0;
+    window.addEventListener("pointermove", (e) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+    (function loop() {
+      mx += (tx - mx) * 0.07;
+      my += (ty - my) * 0.07;
+      const root = document.documentElement.style;
+      root.setProperty("--mx", mx.toFixed(3));
+      root.setProperty("--my", my.toFixed(3));
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---------- 3D tilt + spotlight (event delegation) ---------- */
+  if (!reduced && fine) {
+    const TILT = ".panel, .card";
+    const TILE = ".pick-item, .lang-card, .cur-item";
+    let current = null, rx = 0, ry = 0, raf = null;
+
+    const reset = (el) => { if (el) el.style.transform = ""; };
+
+    function apply() {
+      raf = null;
+      if (!current) return;
+      const big = current.classList.contains("panel") || current.classList.contains("card");
+      const amt = big ? 3.5 : 7;
+      current.style.transform =
+        `perspective(1100px) rotateX(${(0.5 - ry) * amt * 2}deg) rotateY(${(rx - 0.5) * amt * 2}deg)` +
+        (big ? "" : ` translateZ(8px) scale(1.02)`);
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      const el = e.target.closest(TILT + "," + TILE);
+      if (el !== current) { reset(current); current = el; if (current) current.style.transform = ""; }
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      rx = (e.clientX - r.left) / r.width;
+      ry = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--px", (rx * 100).toFixed(1) + "%");
+      el.style.setProperty("--py", (ry * 100).toFixed(1) + "%");
+      if (!raf) raf = requestAnimationFrame(apply);
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => { reset(current); current = null; }, { passive: true });
+    window.addEventListener("blur", () => { reset(current); current = null; });
+  }
+
+  /* ---------- live clock ---------- */
+  function tickClock() {
+    const el = document.getElementById("liveClock");
+    if (!el) return;
+    const loc = document.documentElement.lang || "en";
+    const d = new Date();
+    let s;
+    try { s = d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); }
+    catch (e) { s = d.toTimeString().slice(0, 8); }
+    el.textContent = s;
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  /* ---------- publish ---------- */
+  window.BS_fx = { animateMoney, tickClock };
+})();
+</script>
+<script>/* =========================================================
+   Bachat Setu — budget & savings planner
+   ========================================================= */
+(function () {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  const CUR = window.BS_CURRENCIES;
+  const SYM = window.BS_SYMBOLS;
+  const LANGS = window.BS_LANGS;
+  const CATS = window.BS_CATS;
+  const LOANS = window.BS_LOANS;
+  const DICT = window.BS_DICT;
+  const RATE = {};
+  Object.keys(CUR).forEach((k) => (RATE[k] = CUR[k].r));
+
+  /* ---------------- state ---------------- */
+  const KEY = "bachatsetu.v1";
+  const EMPTY = { lang: "en", cur: "INR", name: "", age: "", income: 0, cats: [], loans: [], ai: null };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return { ...EMPTY };
+      const p = JSON.parse(raw);
+      return {
+        lang: LANGS.some((l) => l.code === p.lang) ? p.lang : "en",
+        cur: CUR[p.cur] ? p.cur : "INR",
+        name: typeof p.name === "string" ? p.name : "",
+        age: p.age || "",
+        income: Number(p.income) || 0,
+        cats: Array.isArray(p.cats) ? p.cats.filter((c) => c && typeof c.amt === "number") : [],
+        loans: Array.isArray(p.loans) ? p.loans.filter((l) => l && typeof l.emi === "number") : [],
+        ai: p.ai && typeof p.ai.text === "string" ? p.ai : null,
+      };
+    } catch (e) { return { ...EMPTY }; }
+  }
+  let S = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  const meta = () => LANGS.find((l) => l.code === S.lang) || LANGS[0];
+  const t = (k) => (DICT[S.lang] && DICT[S.lang][k]) || DICT.en[k] || k;
+  const catName = (id) => t("cat." + id) || id;
+  const catIcon = (id) => (CATS.find((c) => c.id === id) || CATS[CATS.length - 1]).icon;
+  const catShare = (id) => (CATS.find((c) => c.id === id) || {}).share || 0.05;
+  const loanName = (id) => t("loan." + id) || id;
+  const loanIcon = (id) => (LOANS.find((l) => l.id === id) || {}).icon || "📄";
+
+  /* ---------------- money ---------------- */
+  const toBase = (v) => (Number(v) || 0) / RATE[S.cur];
+  const fromBase = (v) => (Number(v) || 0) * RATE[S.cur];
+  function money(base, opts) {
+    const v = fromBase(base);
+    const o = Object.assign({ style: "currency", currency: S.cur }, opts || {});
+    if (!("maximumFractionDigits" in o)) o.maximumFractionDigits = Math.abs(v) >= 100 ? 0 : 2;
+    try { return new Intl.NumberFormat(meta().locale, o).format(v); }
+    catch (e) { return (SYM[S.cur] || S.cur) + Math.round(v).toLocaleString(); }
+  }
+  const num = (base) => Math.round(fromBase(base) * 100) / 100;
+  function parseMoney(str) {
+    const n = parseFloat(String(str).replace(/[^\d.,-]/g, "").replace(/,/g, ""));
+    return isNaN(n) ? 0 : n;
+  }
+  const plain = (base) => {
+    const v = fromBase(base);
+    return Math.abs(v % 1) < 0.005 ? String(Math.round(v)) : v.toFixed(2);
+  };
+  const sym = () => SYM[S.cur] || S.cur;
+
+  /* animated counter (falls back to plain text) */
+  function setMoneyEl(el, base, dash) {
+    if (!el) return;
+    if (!(base > 0) && dash) { el.textContent = "—"; return; }
+    if (window.BS_fx && window.BS_fx.animateMoney) window.BS_fx.animateMoney(el, base, money);
+    else el.textContent = money(base);
+  }
+
+  /* ---------------- totals ---------------- */
+  function totals() {
+    const income = S.income || 0;
+    const spent = S.cats.reduce((a, c) => a + c.amt, 0);
+    const emi = S.loans.reduce((a, l) => a + l.emi, 0);
+    const outflow = spent + emi;
+    const savings = income - outflow;
+    return { income, spent, emi, outflow, savings, rate: income > 0 ? savings / income : 0, spendRate: income > 0 ? outflow / income : 0 };
+  }
+  function groupedCats() {
+    const m = {};
+    S.cats.forEach((c) => { m[c.cat] = (m[c.cat] || 0) + c.amt; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  }
+
+  /* ---------------- toast ---------------- */
+  let toastTm;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTm);
+    toastTm = setTimeout(() => el.classList.remove("on"), 2400);
+  }
+
+  /* ---------------- i18n ---------------- */
+  function applyLang() {
+    const m = meta();
+    document.documentElement.lang = m.code;
+    document.documentElement.dir = m.dir;
+    $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+    $("#langLabel").textContent = m.native;
+    $("#obLangLabel").textContent = m.native;
+    document.title = "Bachat Setu — " + t("d.plan");
+    renderAll();
+    if (window.BS_fx && window.BS_fx.tickClock) window.BS_fx.tickClock();
+  }
+  function applyCur() {
+    const txt = sym() + " " + S.cur;
+    $("#curLabel").textContent = txt;
+    $("#obCurLabel").textContent = txt;
+    $$(".money-box .sym").forEach((el) => (el.textContent = sym()));
+    renderAll();
+    if (curQuery !== null) renderCurList();
+  }
+
+  /* ---------------- screens ---------------- */
+  function showScreen(which) {
+    $("#setup").classList.toggle("active", which === "setup");
+    $("#app").classList.toggle("active", which === "app");
+    window.scrollTo({ top: 0 });
+  }
+  function gotoStep(n) {
+    $$("#setup .step").forEach((s) => s.classList.toggle("on", Number(s.dataset.step) === n));
+    $$("#setup .dots")[0].children[0].classList.toggle("on", n >= 1);
+    $$("#setup .dots")[0].children[1].classList.toggle("on", n >= 2);
+    if (n === 2) {
+      $("#incomeInput").value = S.income > 0 ? plain(S.income) : "";
+      setTimeout(() => $("#incomeInput").focus(), 200);
+    }
+  }
+
+  /* ---------------- render: header + salary ---------------- */
+  function renderHeader() {
+    const nm = (S.name || "").trim();
+    $("#userAv").textContent = (nm[0] || "•").toUpperCase();
+    $("#userTxt").textContent = nm + (S.age ? " · " + S.age : "");
+    $("#salaryInput").value = S.income > 0 ? plain(S.income) : "";
+    setMoneyEl($("#salaryBig"), S.income, true);
+    $("#greet").textContent = nm ? t("d.hello") + ", " + nm + (S.age ? " (" + S.age + " " + t("d.years") + ")" : "") : "";
+  }
+
+  function renderCards() {
+    const T = totals();
+    setMoneyEl($("#cSpend"), T.outflow, false);
+    $("#cSpendMeta").textContent = T.emi > 0 ? money(T.spent) + " + " + money(T.emi) + " EMI" : Math.round(T.spendRate * 100) + "% " + t("d.income");
+    setMoneyEl($("#cSave"), T.savings, false);
+    $("#cSaveMeta").textContent = T.savings >= 0 ? t("d.perMonth") : t("d.verdictOver");
+    $("#cRate").textContent = Math.round(T.rate * 100) + "%";
+    $("#cRateMeta").textContent = t("d.goal") + " 20%";
+    if (S.loans.length) setMoneyEl($("#cEmi"), T.emi, false); else $("#cEmi").textContent = "—";
+    $("#cEmiMeta").textContent = S.loans.length ? Math.round((T.emi / (T.income || 1)) * 100) + "% " + t("d.income") : t("d.noLoan");
+
+    const card = $("#cSave").closest(".card");
+    card.classList.toggle("neg", T.savings < 0);
+    card.classList.toggle("pos", T.savings >= 0);
+
+    const badge = $("#verdictBadge");
+    if (!T.income) badge.innerHTML = "";
+    else if (T.spendRate > 1) badge.innerHTML = `<span class="badge bad">${t("d.verdictOver")}</span>`;
+    else if (T.spendRate > 0.85) badge.innerHTML = `<span class="badge warn">${t("d.verdictTight")}</span>`;
+    else badge.innerHTML = `<span class="badge ok">${t("d.verdictOk")}</span>`;
+  }
+
+  /* ---------------- render: categories ---------------- */
+  function renderCats() {
+    const box = $("#catList");
+    if (!S.cats.length) {
+      box.innerHTML = `<div class="empty">${t("d.empty")}</div>`;
+      return;
+    }
+    box.innerHTML = S.cats.map((c) => {
+      const nm = c.cat === "other" && c.name ? c.name : catName(c.cat);
+      const ic = c.cat === "other" && c.name ? "✨" : catIcon(c.cat);
+      const share = S.income > 0 ? Math.round((c.amt / S.income) * 100) : 0;
+      return `<div class="cat-row" data-id="${c.id}">
+        <span class="ico" aria-hidden="true">${ic}</span>
+        <span class="mid">
+          <span class="t1">${esc(nm)}</span>
+          <span class="t2">${share}% ${t("d.income")}</span>
+        </span>
+        <span class="amt">${money(c.amt)}</span>
+        <button class="del" data-del="${c.id}" aria-label="${t("d.delete")}">✕</button>
+      </div>`;
+    }).join("");
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------------- render: horizontal bars ---------------- */
+  function renderBars() {
+    const T = totals();
+    const rows = groupedCats();
+    const box = $("#barh");
+    if (!rows.length && !S.loans.length) {
+      box.innerHTML = `<div class="empty">${t("d.empty")}</div>`;
+      return;
+    }
+    const items = rows.map(([cat, amt]) => ({ icon: catIcon(cat), name: catName(cat), amt, share: catShare(cat) }));
+    if (T.emi > 0) items.push({ icon: "🏦", name: t("d.totalEmi"), amt: T.emi, share: 0.4 });
+
+    const pcts = items.map((it) => (T.income > 0 ? (it.amt / T.income) * 100 : 0));
+    const axis = Math.max(25, ...pcts); // keep small slices readable
+    box.innerHTML = items.map((it, i) => {
+      const pct = pcts[i];
+      const width = Math.max(2, Math.min(100, (pct / axis) * 100));
+      const rec = Math.round(it.share * 100);
+      const markerAt = Math.max(0, Math.min(99, (rec / axis) * 100));
+      const cls = pct > it.share * 100 * 1.35 ? "bad" : pct > it.share * 100 ? "warn" : "";
+      return `<div class="barh-row">
+        <div class="barh-top">
+          <span class="barh-name"><span aria-hidden="true">${it.icon}</span><span>${esc(it.name)}</span></span>
+          <span class="barh-val">${money(it.amt)}<em>${Math.round(pct)}%</em></span>
+        </div>
+        <div class="barh-track">
+          <div class="barh-fill ${cls}" data-w="${width}"></div>
+          <div class="barh-mark" style="inset-inline-start:calc(${markerAt}% - 1px)" title="${rec}%"></div>
+        </div>
+      </div>`;
+    }).join("");
+    requestAnimationFrame(() => $$("#barh .barh-fill").forEach((el) => { el.style.width = el.dataset.w + "%"; }));
+  }
+
+  /* ---------------- render: compare bars ---------------- */
+  function renderCompare() {
+    const T = totals();
+    const max = Math.max(T.income, T.outflow, Math.abs(T.savings), 1);
+    const bar = (cls, val, label) => {
+      const h = Math.max(4, (Math.abs(val) / max) * 100);
+      return `<div class="vbar ${cls}">
+        <span class="num">${money(val)}</span>
+        <div class="col" data-h="${h}"></div>
+        <span class="lab">${label}</span>
+      </div>`;
+    };
+    $("#vbars").innerHTML =
+      bar("income", T.income, t("d.income")) +
+      bar("expense", T.outflow, t("d.spending")) +
+      bar("saving", Math.max(T.savings, 0), t("d.savingsWord"));
+    requestAnimationFrame(() => $$("#vbars .col").forEach((el) => { el.style.height = el.dataset.h + "%"; }));
+  }
+
+  /* ---------------- render: loans ---------------- */
+  function renderLoans() {
+    const box = $("#loanList");
+    if (!S.loans.length) { box.innerHTML = `<div class="empty">${t("d.noLoan")}</div>`; return; }
+    box.innerHTML = S.loans.map((l) => {
+      const months = Math.max(0, Number(l.months) || 0);
+      const paid = Math.min(months, Math.max(0, Number(l.paid) || 0));
+      const left = Math.max(0, months - paid);
+      const payable = l.emi * months;
+      let extra = "";
+      if (l.rate > 0 && months > 0) {
+        const r = l.rate / 1200;
+        const principal = r > 0 ? l.emi * (1 - Math.pow(1 + r, -months)) / r : l.emi * months;
+        const interest = Math.max(0, payable - principal);
+        extra = `<span>${t("d.principal")}: <b>${money(principal)}</b></span>
+                 <span>${t("d.interest")}: <b>${money(interest)}</b></span>`;
+      }
+      return `<div class="loan-row">
+        <div class="loan-top">
+          <span class="loan-name"><span aria-hidden="true">${loanIcon(l.type)}</span>${loanName(l.type)}</span>
+          <span class="loan-val">${money(l.emi)} <span style="font-size:11.5px;color:var(--muted);font-weight:600">${t("d.perMonth")}</span></span>
+        </div>
+        <div class="loan-meta">
+          <span>${t("d.payable")}: <b>${money(payable)}</b></span>
+          <span>${left} ${t("d.monthsLeft")}</span>
+          <span>${Math.round((l.emi / (S.income || 1)) * 100)}% ${t("d.income")}</span>
+          ${extra}
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button class="btn small danger" data-delloan="${l.id}">${t("d.delete")}</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderAll() {
+    if (!$("#app").classList.contains("active")) return;
+    renderHeader(); renderCards(); renderCats(); renderBars(); renderCompare(); renderLoans(); renderAi();
+  }
+
+  /* ---------------- local (offline) advisor ---------------- */
+  function localAdvice() {
+    const T = totals();
+    const tips = [];
+    const g = Object.fromEntries(groupedCats());
+    const inc = T.income || 1;
+    if (T.rate >= 0.2) tips.push(t("tip.good"));
+    else tips.push(t("tip.saveLow"));
+    if ((g.housing || 0) / inc > 0.3) tips.push(t("tip.rent"));
+    if (((g.food || 0) + (g.grocery || 0)) / inc > 0.25) tips.push(t("tip.food"));
+    if ((g.entertainment || 0) / inc > 0.1) tips.push(t("tip.ent"));
+    if ((g.shopping || 0) / inc > 0.15) tips.push(t("tip.shop"));
+    if (T.emi / inc > 0.4) tips.push(t("tip.emi"));
+    tips.push(t("tip.emg"));
+    if (T.savings > 0) tips.push(t("tip.invest"));
+    const verdict = T.spendRate > 1 ? t("d.verdictOver") : T.spendRate > 0.85 ? t("d.verdictTight") : t("d.verdictOk");
+    const head = t("d.plan") + ": " + t("d.income") + " " + money(T.income) + " · " + t("d.spending") + " " + money(T.outflow) + " · " + t("d.savingsWord") + " " + money(T.savings) + " (" + Math.round(T.rate * 100) + "%)";
+    return head + "\n\n" + verdict + "\n\n" + tips.map((x) => "• " + x).join("\n");
+  }
+
+  function renderAi() {
+    const box = $("#aiOut");
+    if (!S.ai) { box.innerHTML = ""; return; }
+    const tag = S.ai.local ? t("d.aiLocal") : "AI";
+    box.innerHTML = `<span class="ai-tag ${S.ai.local ? "local" : ""}">${S.ai.local ? "🧮 " + tag : "🤖 " + tag}</span>
+      <div class="ai-out" style="margin-top:10px">${esc(S.ai.text)}</div>`;
+  }
+
+  async function askAi() {
+    const box = $("#aiOut");
+    box.innerHTML = `<div class="ai-out think"><span class="spin"></span> ${t("d.aiThinking")}</div>`;
+    const T = totals();
+    const payload = {
+      lang: S.lang, langName: meta().native, currency: S.cur,
+      name: S.name, age: S.age,
+      income: num(T.income),
+      expenses: S.cats.map((c) => ({ category: c.cat === "other" && c.name ? c.name : catName(c.cat), amount: num(c.amt) })),
+      loans: S.loans.map((l) => ({ type: loanName(l.type), emi: num(l.emi), months: Number(l.months) || 0, paid: Number(l.paid) || 0, rate: Number(l.rate) || 0 })),
+      totals: { spending: num(T.outflow), emi: num(T.emi), savings: num(T.savings), savingRate: Math.round(T.rate * 100), spendRate: Math.round(T.spendRate * 100) },
+    };
+    try {
+      const res = await fetch("/api/advice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("bad status " + res.status);
+      const data = await res.json();
+      if (!data || !data.text) throw new Error("empty");
+      S.ai = { text: String(data.text).slice(0, 4000), local: false, ts: Date.now() };
+      save(); renderAi(); return;
+    } catch (e) {
+      S.ai = { text: localAdvice(), local: true, ts: Date.now() };
+      save(); renderAi();
+      toast(t("d.aiFail"));
+    }
+  }
+
+  /* ---------------- category sheet ---------------- */
+  let pickCat = null;
+  function openSheet(id) {
+    closeSheets();
+    $("#scrim").classList.add("on");
+    $(id).classList.add("on");
+    document.body.style.overflow = "hidden";
+  }
+  function closeSheets() {
+    $("#scrim").classList.remove("on");
+    $$(".sheet").forEach((s) => s.classList.remove("on"));
+    document.body.style.overflow = "";
+  }
+  function openCategorySheet() {
+    pickCat = null;
+    renderPickGrid();
+    $("#catStagePick").classList.add("on");
+    $("#catStageAmount").classList.remove("on");
+    $("#sheetCatTitle").textContent = t("d.pick");
+    openSheet("#sheetCat");
+  }
+  function renderPickGrid() {
+    $("#catPickGrid").innerHTML = CATS.map((c) =>
+      `<button class="pick-item" data-cat="${c.id}"><span class="ico" aria-hidden="true">${c.icon}</span><span>${esc(catName(c.id))}</span></button>`
+    ).join("");
+  }
+  function openAmountStage(cat) {
+    pickCat = cat;
+    $("#catStagePick").classList.remove("on");
+    $("#catStageAmount").classList.add("on");
+    $("#sheetCatTitle").textContent = t("d.amount");
+    $("#catChosenChip").innerHTML = `<span aria-hidden="true">${catIcon(cat)}</span><span>${esc(catName(cat))}</span>`;
+    $("#customNameField").style.display = cat === "other" ? "block" : "none";
+    $("#customNameInput").value = "";
+    $("#amtInput").value = "";
+    $("#amtSym").textContent = sym();
+    setTimeout(() => $("#amtInput").focus(), 180);
+  }
+  function commitCategory() {
+    const amt = parseMoney($("#amtInput").value);
+    if (amt <= 0) { toast(t("d.amount") + "?"); $("#amtInput").focus(); return false; }
+    S.cats.push({
+      id: Date.now() + Math.floor(Math.random() * 999),
+      cat: pickCat,
+      name: pickCat === "other" ? ($("#customNameInput").value || "").trim().slice(0, 30) : "",
+      amt: toBase(amt),
+    });
+    save(); renderAll(); toast(t("d.added"));
+    return true;
+  }
+
+  /* ---------------- loan sheet ---------------- */
+  let pickLoan = null;
+  function openLoanSheet() {
+    pickLoan = null;
+    $("#loanPickGrid").innerHTML = LOANS.map((l) =>
+      `<button class="pick-item" data-loan="${l.id}"><span class="ico" aria-hidden="true">${l.icon}</span><span>${esc(loanName(l.id))}</span></button>`
+    ).join("");
+    $("#loanStagePick").classList.add("on");
+    $("#loanStageForm").classList.remove("on");
+    $("#sheetLoanTitle").textContent = t("d.loanPick");
+    openSheet("#sheetLoan");
+  }
+  function openLoanForm(type) {
+    pickLoan = type;
+    $("#loanStagePick").classList.remove("on");
+    $("#loanStageForm").classList.add("on");
+    $("#sheetLoanTitle").textContent = t("d.addLoan");
+    $("#loanChosenChip").innerHTML = `<span aria-hidden="true">${loanIcon(type)}</span><span>${esc(loanName(type))}</span>`;
+    $("#emiInput").value = ""; $("#monthsInput").value = ""; $("#paidInput").value = ""; $("#rateInput").value = "";
+    $("#loanSym").textContent = sym();
+    setTimeout(() => $("#emiInput").focus(), 180);
+  }
+
+  /* ---------------- language / currency sheets ---------------- */
+  function renderLangList() {
+    $("#langList").innerHTML = LANGS.map((l) => `
+      <button class="lang-card${l.code === S.lang ? " on" : ""}" data-lang="${l.code}">
+        <span class="flag" aria-hidden="true">${l.flag}</span>
+        <span><span class="nm">${l.native}</span><span class="sub">${l.code.toUpperCase()} · ${l.dir.toUpperCase()}</span></span>
+      </button>`).join("");
+  }
+  let curQuery = null;
+  function renderCurList() {
+    const q = (curQuery || "").trim().toLowerCase();
+    const ids = Object.keys(CUR).filter((k) => !q || k.toLowerCase().includes(q) || CUR[k].n.toLowerCase().includes(q));
+    $("#curList").innerHTML = ids.map((k) => `
+      <button class="cur-item${k === S.cur ? " on" : ""}" data-cur="${k}">
+        <span aria-hidden="true">${CUR[k].f}</span>
+        <span style="min-width:0"><span class="code">${k}</span><span class="nm">${CUR[k].n}</span></span>
+      </button>`).join("") || `<div class="empty">—</div>`;
+  }
+  function openLang() { renderLangList(); openSheet("#sheetLang"); }
+  function openCur() { curQuery = ""; $("#curSearch").value = ""; renderCurList(); openSheet("#sheetCur"); setTimeout(() => $("#curSearch").focus(), 250); }
+
+  /* ---------------- boot + events ---------------- */
+  function boot() {
+    applyLang(); applyCur();
+    $("#dateStamp") && ($("#dateStamp").textContent = new Date().toLocaleDateString(meta().locale));
+    if (S.name && S.income > 0) { showScreen("app"); renderAll(); }
+    else { showScreen("setup"); $("#nameInput").value = S.name || ""; $("#ageInput").value = S.age || ""; gotoStep(S.name ? 2 : 1); }
+
+    // setup steps
+    $("#step1Next").addEventListener("click", () => {
+      const nm = ($("#nameInput").value || "").trim();
+      if (!nm) { $("#nameInput").focus(); toast(t("ob.name") + "?"); return; }
+      S.name = nm.slice(0, 24);
+      S.age = ($("#ageInput").value || "").replace(/[^\d]/g, "").slice(0, 3);
+      save(); gotoStep(2);
+    });
+    $("#nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#step1Next").click(); });
+    $("#ageInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#step1Next").click(); });
+    $("#step2Back").addEventListener("click", () => gotoStep(1));
+    $("#startBtn").addEventListener("click", () => {
+      const v = parseMoney($("#incomeInput").value);
+      if (v <= 0) { $("#incomeInput").focus(); toast(t("ob.income") + "?"); return; }
+      S.income = toBase(v); save();
+      showScreen("app"); renderAll();
+    });
+    $("#incomeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#startBtn").click(); });
+
+    // pills
+    $("#langBtn").addEventListener("click", openLang);
+    $("#obLang").addEventListener("click", openLang);
+    $("#curBtn").addEventListener("click", openCur);
+    $("#obCur").addEventListener("click", openCur);
+    $("#scrim").addEventListener("click", closeSheets);
+    $$("[data-close]").forEach((b) => b.addEventListener("click", closeSheets));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheets(); });
+
+    $("#langList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lang]");
+      if (!b) return;
+      S.lang = b.dataset.lang; save(); closeSheets(); applyLang();
+      if (S.ai && S.ai.local) { S.ai = { text: localAdvice(), local: true, ts: Date.now() }; save(); renderAi(); }
+      toast(meta().native);
+    });
+    $("#curList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cur]");
+      if (!b) return;
+      S.cur = b.dataset.cur; save(); closeSheets(); applyCur(); toast(sym() + " " + S.cur);
+    });
+    $("#curSearch").addEventListener("input", (e) => { curQuery = e.target.value; renderCurList(); });
+
+    // salary
+    const saveSalary = () => {
+      const v = parseMoney($("#salaryInput").value);
+      if (v <= 0) { toast(t("ob.income") + "?"); return; }
+      S.income = toBase(v); save(); renderAll(); toast(t("d.saved"));
+    };
+    $("#salarySave").addEventListener("click", saveSalary);
+    $("#salaryInput").addEventListener("keydown", (e) => { if (e.key === "Enter") saveSalary(); });
+
+    // category flow
+    $("#addCatBtn").addEventListener("click", openCategorySheet);
+    $("#catPickGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cat]");
+      if (b) openAmountStage(b.dataset.cat);
+    });
+    $("#catBack").addEventListener("click", () => {
+      $("#catStageAmount").classList.remove("on");
+      $("#catStagePick").classList.add("on");
+      $("#sheetCatTitle").textContent = t("d.pick");
+    });
+    $("#catAdd").addEventListener("click", () => {
+      // save → close → the "Add category" button is right there again (loop as long as they want)
+      if (commitCategory()) { closeSheets(); renderAll(); }
+    });
+    $("#amtInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#catAdd").click(); });
+    $("#catFinish").addEventListener("click", closeSheets);
+
+    // delete category
+    $("#catList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-del]");
+      if (!b) return;
+      S.cats = S.cats.filter((c) => String(c.id) !== String(b.dataset.del));
+      save(); renderAll(); toast(t("d.removed"));
+    });
+
+    // loans
+    $("#addLoanBtn").addEventListener("click", openLoanSheet);
+    $("#loanPickGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-loan]");
+      if (b) openLoanForm(b.dataset.loan);
+    });
+    $("#loanBack").addEventListener("click", () => {
+      $("#loanStageForm").classList.remove("on");
+      $("#loanStagePick").classList.add("on");
+      $("#sheetLoanTitle").textContent = t("d.loanPick");
+    });
+    $("#loanAdd").addEventListener("click", () => {
+      const emi = parseMoney($("#emiInput").value);
+      const months = parseFloat($("#monthsInput").value) || 0;
+      if (emi <= 0 || months <= 0) { toast(t("d.emi") + " / " + t("d.months")); return; }
+      S.loans.push({
+        id: Date.now() + Math.floor(Math.random() * 999),
+        type: pickLoan,
+        emi: toBase(emi),
+        months,
+        paid: parseFloat($("#paidInput").value) || 0,
+        rate: parseFloat($("#rateInput").value) || 0,
+      });
+      save(); renderAll(); closeSheets(); toast(t("d.added"));
+    });
+    $("#loanList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-delloan]");
+      if (!b) return;
+      S.loans = S.loans.filter((l) => String(l.id) !== String(b.dataset.delloan));
+      save(); renderAll(); toast(t("d.removed"));
+    });
+
+    // AI
+    $("#aiBtn").addEventListener("click", askAi);
+
+    // settings
+    $("#restartBtn").addEventListener("click", () => {
+      if (!confirm(t("d.restart") + " · " + t("d.delete") + "?")) return;
+      S = { lang: S.lang, cur: S.cur, name: "", age: "", income: 0, cats: [], loans: [], ai: null };
+      save(); $("#nameInput").value = ""; $("#ageInput").value = ""; gotoStep(1); showScreen("setup");
+    });
+    $("#exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bachat-setu.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    });
+    $("#importBtn").addEventListener("click", () => $("#importFile").click());
+    $("#importFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const p = JSON.parse(rd.result);
+          S = {
+            lang: LANGS.some((l) => l.code === p.lang) ? p.lang : S.lang,
+            cur: CUR[p.cur] ? p.cur : S.cur,
+            name: String(p.name || ""), age: p.age || "",
+            income: Number(p.income) || 0,
+            cats: Array.isArray(p.cats) ? p.cats : [],
+            loans: Array.isArray(p.loans) ? p.loans : [],
+            ai: null,
+          };
+          save(); applyLang(); applyCur(); showScreen(S.name && S.income ? "app" : "setup");
+        } catch (err) { toast(t("d.removed")); }
+      };
+      rd.readAsText(f); e.target.value = "";
+    });
+
+    // bottom nav
+    $$("[data-scroll]").forEach((b) => b.addEventListener("click", () => {
+      const el = document.getElementById(b.dataset.scroll);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      $$("[data-scroll]").forEach((x) => x.classList.toggle("on", x === b));
+    }));
+
+    // service worker (only on http/https)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    // re-render charts with animation once visible
+    if (S.ai && S.ai.local) { S.ai = { text: localAdvice(), local: true, ts: Date.now() }; save(); }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
